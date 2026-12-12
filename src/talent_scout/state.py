@@ -5,7 +5,9 @@ save a paused run as it is. Pydantic is used at the edge, where model output is 
 """
 
 import operator
-from typing import Annotated, Literal, TypedDict
+from typing import Annotated, Literal
+
+from typing_extensions import TypedDict  # Pydantic needs this one before Python 3.12
 
 
 class HiringRequest(TypedDict):
@@ -74,6 +76,8 @@ class PaySummary(TypedDict):
     implausible: int
 
 
+Confidence = Literal["High", "Medium", "Low"]
+OutlookLabel = Literal["Favourable", "Competitive", "Hard to fill", "Unknown"]
 Level = Literal["entry", "mid", "senior", "lead", "unstated"]
 
 
@@ -105,7 +109,55 @@ class Row(TypedDict):
     skills: list[str]
     level: Level
     read_by: Literal["model", "rules"]
+    cut_off: bool  # the jobs API gave only the start of the text
     pay: Pay
+
+
+class SkillCount(TypedDict):
+    name: str
+    ads: int
+    share: float  # of the ads that name any skill
+
+
+class Employers(TypedDict):
+    named: int
+    ads_without_name: int
+    top: list[dict]
+    top5_share: float  # of the ads that name an employer
+
+
+class TitleStats(TypedDict):
+    title: str
+    matches: int  # open ads on the job board, which is what the market uses
+    ads: int  # analysed ads, which depends on how many pages we fetched
+    pay: PaySummary
+    skills: list[SkillCount]
+
+
+class Metrics(TypedDict):
+    ads: int
+    pay: PaySummary
+    ads_with_skills: int
+    skills: list[SkillCount]
+    levels: dict[str, int]
+    senior_share: float
+    employers: Employers
+    titles: list[TitleStats]
+
+
+class Outlook(TypedDict):
+    label: OutlookLabel
+    reason: str
+
+
+class Fact(TypedDict):
+    """One computed finding as a sentence. The model explains it but does not change it."""
+
+    id: str
+    text: str
+    ads: int  # ads behind the figures
+    confidence: Confidence
+    doubts: list[str]
 
 
 class Search(TypedDict):
@@ -154,6 +206,9 @@ class ScoutState(TypedDict, total=False):
     # Analysis
     readings: Annotated[list[Reading], operator.add]  # parallel batches all write here
     rows: list[Row]
+    metrics: Metrics
+    outlook: Outlook
+    brief: dict  # schemas.brief.Brief as plain data
 
     # Notes every node can add to. The reducer appends instead of overwriting.
     trace: Annotated[list[str], operator.add]  # what the agent decided, and why

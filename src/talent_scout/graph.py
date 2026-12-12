@@ -11,6 +11,7 @@ from langgraph.types import Send
 from talent_scout.config import Settings
 from talent_scout.deps import Deps
 from talent_scout.nodes.analyse import aggregate, analyse, split_into_batches
+from talent_scout.nodes.brief import brief
 from talent_scout.nodes.broaden import broaden
 from talent_scout.nodes.clarify import clarify
 from talent_scout.nodes.fetch import fetch
@@ -28,6 +29,8 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver | None = None) -> 
     graph.add_node("broaden", broaden)
     graph.add_node("analyse", partial(analyse, deps=deps))
     graph.add_node("aggregate", aggregate)
+    # Not "brief": LangGraph does not let a node share its name with a state field.
+    graph.add_node("write", partial(brief, deps=deps))
 
     graph.add_edge(START, "intake")
     graph.add_conditional_edges("intake", route_after_intake, ["clarify", "plan"])
@@ -43,7 +46,8 @@ def build_graph(deps: Deps, checkpointer: BaseCheckpointSaver | None = None) -> 
     graph.add_edge("broaden", "fetch")
     # `aggregate` runs once, when the last of the parallel `analyse` tasks is done.
     graph.add_edge("analyse", "aggregate")
-    graph.add_edge("aggregate", END)
+    graph.add_edge("aggregate", "write")
+    graph.add_edge("write", END)
 
     # interrupt() needs a checkpointer: a paused run has to be stored somewhere.
     return graph.compile(checkpointer=checkpointer or InMemorySaver())

@@ -38,7 +38,7 @@ SKILL_NAMES: dict[str, list[str]] = {
     "Node.js": ["Node"],
     "Go": ["Golang"],
     "C#": ["C Sharp"],
-    "C++": ["CPP"],
+    "C++": ["CPP", "C/C++"],
     ".NET": ["dotnet", "ASP.NET", ".NET Core"],
     "AWS": ["Amazon Web Services"],
     "Azure": ["Microsoft Azure"],

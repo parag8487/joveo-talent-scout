@@ -24,7 +24,13 @@ def ads(count, text="SQL and Tableau."):
 
 
 def state(count, **changes):
-    return {"postings": ads(count), "request": {"role": "Data Analyst", "country": "in"}} | changes
+    return {
+        "postings": ads(count),
+        "request": {"role": "Data Analyst", "country": "in"},
+        "plan": {"titles": ["Data Analyst"], "broader_titles": []},
+        "ads_as_asked": count,
+        "searches": [{"title": "Data Analyst", "matches": count, "error": None}],
+    } | changes
 
 
 def reading(number, skills=("SQL",), level="senior"):
@@ -39,14 +45,27 @@ def test_batches_cover_every_ad_once():
 
 
 def test_the_model_reads_skills_and_level(make_deps):
-    deps = make_deps({"AdBatch": [{"ads": [reading(1), reading(2, ["Tableau"], "lead")]}]})
+    batch = ads(2, text="Alteryx and Knime.")  # neither is on our own list
+    deps = make_deps(
+        {"AdBatch": [{"ads": [reading(1, ["Alteryx"]), reading(2, ["Knime"], "lead")]}]}
+    )
 
-    result = analyse({"batch": ads(2), "role": "Data Analyst"}, deps)
+    result = analyse({"batch": batch, "role": "Data Analyst"}, deps)
 
     assert [(r["id"], r["skills"], r["level"]) for r in result["readings"]] == [
-        ("ad-1", ["SQL"], "senior"),
-        ("ad-2", ["Tableau"], "lead"),
+        ("ad-1", ["Alteryx"], "senior"),
+        ("ad-2", ["Knime"], "lead"),
     ]
+
+
+def test_our_own_list_adds_what_the_model_overlooked(make_deps):
+    deps = make_deps({"AdBatch": [{"ads": [reading(1, ["SQL"], "unstated")]}]})
+
+    (result,) = analyse({"batch": ads(1), "role": "Data Analyst"}, deps)["readings"]
+
+    assert sorted(set(result["skills"])) == ["SQL", "Tableau"]
+    assert result["level"] == "senior"  # from the title
+    assert result["read_by"] == "model"
 
 
 def test_a_skill_the_ad_does_not_mention_is_dropped(make_deps):
@@ -54,7 +73,7 @@ def test_a_skill_the_ad_does_not_mention_is_dropped(make_deps):
 
     result = analyse({"batch": ads(1), "role": "Data Analyst"}, deps)
 
-    assert result["readings"][0]["skills"] == ["SQL"]
+    assert "Kubernetes" not in result["readings"][0]["skills"]
 
 
 def test_ads_the_model_skips_or_invents(make_deps):

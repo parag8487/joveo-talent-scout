@@ -24,6 +24,7 @@ pytest
 talent-scout "Data Analyst, Bangalore"
 talent-scout "Engineer, Texas"                               # asks before it searches
 talent-scout "Engineer, Texas" --answers "Software" "Austin"
+talent-scout "Data Analyst, Bangalore" --out runs            # saves the brief as JSON and Markdown
 ```
 
 Without Adzuna keys it runs on made-up postings and says so.

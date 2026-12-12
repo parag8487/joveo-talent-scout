@@ -5,6 +5,8 @@ import logging
 from langchain_core.messages import HumanMessage, SystemMessage
 from langgraph.types import Send
 
+from talent_scout.analysis.metrics import compute_metrics
+from talent_scout.analysis.outlook import decide_outlook
 from talent_scout.analysis.salary import read_pay
 from talent_scout.analysis.skills import find_skills, level_from_title, mentions, merge_skills
 from talent_scout.config import COUNTRIES
@@ -18,6 +20,9 @@ log = logging.getLogger(__name__)
 
 # Small enough that the model does not start skipping ads near the end of the list.
 BATCH_SIZE = 50
+
+# Adzuna's search returns at most this much of an ad's text.
+CUT_OFF_AT = 500
 
 
 def split_into_batches(state: ScoutState) -> list[Send] | str:
@@ -55,8 +60,12 @@ def analyse(task: BatchTask, deps: Deps) -> dict:
                 log.info("not in ad %s, so dropped: %s", ad["id"], ", ".join(sorted(dropped)))
             level, read_by = found[number].level, "model"
         else:
-            skills, level = find_skills(text), level_from_title(ad["title"], role)
-            read_by = "rules"
+            skills, level, read_by = [], "unstated", "rules"
+        # The model overlooks some plain cases, such as C++ in a title. With no answer from
+        # it at all, these two rules do the whole job.
+        skills += [s for s in find_skills(text) if s not in skills]
+        if level == "unstated":
+            level = level_from_title(ad["title"], role)
         readings.append(Reading(id=ad["id"], skills=skills, level=level, read_by=read_by))
     return {"readings": readings}
 
@@ -80,11 +89,33 @@ def aggregate(state: ScoutState) -> dict:
             "fixed list and less common ones are missed."
         )
     with_pay = sum(row["pay"]["status"] == "usable" for row in rows)
+    metrics = compute_metrics(rows, _open_ads_per_title(state))
+    outlook = decide_outlook(
+        state["ads_as_asked"],
+        metrics["titles"][0]["matches"],  # the requested title always comes first
+        metrics["senior_share"],
+        api_failed=any(search["error"] for search in state["searches"]),
+    )
     return {
         "rows": rows,
-        "trace": [f"Read {len(rows)} ads. {with_pay} of them give usable pay."],
+        "metrics": metrics,
+        "outlook": outlook,
+        "trace": [
+            f"Read {len(rows)} ads. {with_pay} of them give usable pay.",
+            f"Outlook: {outlook['label']}. {outlook['reason']}",
+        ],
         "warnings": warnings,
     }
+
+
+def _open_ads_per_title(state: ScoutState) -> dict[str, int]:
+    """Matches from the search as requested. Broadened searches count other ads as well."""
+    plan = state["plan"]
+    titles = [title for title in plan["titles"] if title not in plan["broader_titles"]]
+    found: dict[str, int] = {}
+    for search in state["searches"]:
+        found.setdefault(search["title"], search["matches"])
+    return {title: found.get(title, 0) for title in titles}
 
 
 def _row(ad: Posting, reading: Reading, skills: list[str], currency: str) -> Row:
@@ -98,5 +129,6 @@ def _row(ad: Posting, reading: Reading, skills: list[str], currency: str) -> Row
         skills=skills,
         level=reading["level"],
         read_by=reading["read_by"],
+        cut_off=len(ad["description"]) >= CUT_OFF_AT or ad["description"].endswith("…"),
         pay=read_pay(ad, currency),
     )

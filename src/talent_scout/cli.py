@@ -7,13 +7,17 @@ talent-scout "Engineer, Texas" --answers "Software" "Austin"
 import argparse
 import logging
 import os
+import re
 import sys
+from pathlib import Path
 
 from talent_scout.config import Settings, get_settings, missing_llm_key
 from talent_scout.deps import make_deps
 from talent_scout.graph import build_graph
 from talent_scout.nodes.clarify import NO_ANSWER
-from talent_scout.runner import RunStep, resume_run, start_run
+from talent_scout.render import to_markdown
+from talent_scout.runner import resume_run, start_run
+from talent_scout.schemas.brief import Brief
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -43,7 +47,11 @@ def main(argv: list[str] | None = None) -> int:
     step = start_run(graph, args.request, on_trace=_show_decision)
     while step.pause:
         step = resume_run(graph, step.thread_id, _ask(step.pause, given), on_trace=_show_decision)
-    print(_summary(step))
+
+    brief = Brief.model_validate(step.state["brief"])
+    print(to_markdown(brief))
+    if args.out:
+        _save(brief, args.out)
     return 0
 
 
@@ -84,12 +92,13 @@ def _show_decision(node: str, line: str) -> None:
     _say(f"  {node:<9} {line}")
 
 
-def _summary(step: RunStep) -> str:
-    request, postings = step.state["request"], step.state["postings"]
-    place = request["location"] or request["location_scope"]
-    lines = [f"\n{request['role']}, {place}: {len(postings)} relevant ads, for example"]
-    lines += [f"  {p['title']}, {p['company']} ({p['created']})" for p in postings[:5]]
-    return "\n".join(lines)
+def _save(brief: Brief, folder: Path) -> None:
+    folder.mkdir(parents=True, exist_ok=True)
+    name = re.sub(r"\W+", "-", brief.request.lower()).strip("-")[:60]
+    for suffix, text in ((".json", brief.model_dump_json(indent=2)), (".md", to_markdown(brief))):
+        path = folder / (name + suffix)
+        path.write_text(text, encoding="utf-8", newline="\n")
+        _say(f"Saved {path}")
 
 
 def _say(text: str) -> None:
@@ -103,5 +112,6 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument(
         "--answers", nargs="*", default=[], help="answers to the questions, in order"
     )
+    parser.add_argument("--out", type=Path, help="folder to save the brief in, as .json and .md")
     parser.add_argument("-v", "--verbose", action="store_true", help="show log messages")
     return parser.parse_args(argv)

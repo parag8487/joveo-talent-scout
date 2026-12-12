@@ -28,9 +28,9 @@ PAGE_SIZE = 50  # the most Adzuna returns per page
 TIMEOUT_S = 15
 
 RETRYABLE = {429, 500, 502, 503, 504}
-RETRY_WAITS = (1, 2, 4)
+RETRY_WAITS = (1, 2, 4, 8)
 # Adzuna counts requests per minute, so a short wait after a 429 only earns another one.
-RATE_LIMIT_WAITS = (5, 15, 30)
+RATE_LIMIT_WAITS = (5, 15, 30, 30)
 
 
 class JobsAPIError(RuntimeError):

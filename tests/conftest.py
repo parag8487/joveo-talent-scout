@@ -64,6 +64,16 @@ def read_ads(messages) -> dict:
     }
 
 
+def write_brief(messages) -> dict:
+    """Act like a model that writes one plain sentence per fact."""
+    facts = re.findall(r"^\[(\w+)\]", messages[-1].content, re.M)
+    return {
+        "summary": "Employers are hiring steadily. Few of them state pay.",
+        "insights": [{"fact": f, "text": "Worth knowing before you post."} for f in facts],
+        "title_rationale": "It is the title most employers use.",
+    }
+
+
 def script(**changes) -> dict:
     """Answers for a whole run on "Data Analyst, Bangalore", with changes."""
     return {
@@ -71,6 +81,7 @@ def script(**changes) -> dict:
         "SearchPlanDraft": [PLAN_DRAFT],
         "tools": [call_per_title],
         "AdBatch": [read_ads],
+        "BriefDraft": [write_brief],
     } | changes
 
 

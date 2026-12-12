@@ -1,4 +1,5 @@
 import builtins
+import json
 
 import pytest
 
@@ -33,13 +34,21 @@ def run(make_deps, monkeypatch, capsys):
 ASKS_FIRST = script(ParsedRequest=[ENGINEER_TEXAS, parsed(role="Software Engineer")])
 
 
-def test_shows_each_decision_and_then_the_result(run):
+def test_shows_each_decision_and_then_the_brief(run):
     code, out, err = run("Data Analyst, Bangalore")
 
     assert code == 0
     assert "Read as Data Analyst, Bangalore (IN)." in err
     assert "made-up postings" in err
-    assert "relevant ads" in out
+    assert out.startswith("# Data Analyst, Bangalore")
+
+
+def test_saves_the_brief_as_json_and_markdown(run, tmp_path):
+    run("Data Analyst, Bangalore", "--out", str(tmp_path / "new"))
+
+    saved = json.loads((tmp_path / "new" / "data-analyst-bangalore.json").read_text("utf-8"))
+    assert saved["role"] == "Data Analyst"
+    assert (tmp_path / "new" / "data-analyst-bangalore.md").read_text("utf-8").startswith("# ")
 
 
 def test_asks_the_questions_and_uses_what_was_typed(run):

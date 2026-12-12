@@ -109,7 +109,7 @@ def test_gives_up_after_repeated_timeouts():
 
     with pytest.raises(JobsAPIError, match="timed out"):
         adzuna.client.search(QUERY)
-    assert len(adzuna.requests) == 4
+    assert len(adzuna.requests) == 5
 
 
 @pytest.mark.parametrize("status", [401, 403])

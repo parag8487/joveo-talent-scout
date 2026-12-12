@@ -78,3 +78,14 @@ class AdReading(BaseModel):
 
 class AdBatch(BaseModel):
     ads: list[AdReading] = Field(description="One entry for every ad in the list.")
+
+
+class InsightDraft(BaseModel):
+    fact: str = Field(description="The id of the fact this is about, such as 'pay'.")
+    text: str = Field(description="One or two sentences on what the fact means for hiring.")
+
+
+class BriefDraft(BaseModel):
+    summary: str = Field(description="Two or three sentences for a busy recruiter.")
+    insights: list[InsightDraft] = Field(description="One entry per fact, most useful first.")
+    title_rationale: str = Field(description="One sentence on why to advertise this title.")
