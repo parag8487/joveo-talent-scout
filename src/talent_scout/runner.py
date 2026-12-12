@@ -8,6 +8,9 @@ from typing import Any
 from langgraph.graph.state import CompiledStateGraph
 from langgraph.types import Command
 
+# Batches read at the same time. More would trip the rate limit of a new LLM account.
+MAX_PARALLEL = 4
+
 # Called with a node's name and one line on what it decided.
 OnTrace = Callable[[str, str], None]
 
@@ -35,7 +38,7 @@ def _advance(
     graph: CompiledStateGraph, thread_id: str, payload: Any, on_trace: OnTrace | None
 ) -> RunStep:
     """Run to the next pause or to the end, passing on each decision as it is made."""
-    config = {"configurable": {"thread_id": thread_id}}
+    config = {"configurable": {"thread_id": thread_id}, "max_concurrency": MAX_PARALLEL}
     for update in graph.stream(payload, config, stream_mode="updates"):
         for node, change in update.items():
             # A pause shows up here too, as "__interrupt__" with a tuple instead of a dict.

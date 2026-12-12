@@ -77,6 +77,37 @@ class PaySummary(TypedDict):
 Level = Literal["entry", "mid", "senior", "lead", "unstated"]
 
 
+class BatchTask(TypedDict):
+    """What one parallel `analyse` task gets. It does not see the rest of the state."""
+
+    batch: list[Posting]
+    role: str
+
+
+class Reading(TypedDict):
+    """What an ad asks for, as read by the model or by our own rules."""
+
+    id: str
+    skills: list[str]
+    level: Level
+    read_by: Literal["model", "rules"]
+
+
+class Row(TypedDict):
+    """One analysed ad. Every figure in a brief is counted from these."""
+
+    id: str
+    title: str
+    company: str
+    location: str
+    created: str
+    url: str
+    skills: list[str]
+    level: Level
+    read_by: Literal["model", "rules"]
+    pay: Pay
+
+
 class Search(TypedDict):
     """One `search_jobs` call: what we asked for and what came back."""
 
@@ -114,10 +145,15 @@ class ScoutState(TypedDict, total=False):
     # Search
     plan: SearchPlan
     fetch_attempts: int
+    ads_as_asked: int  # relevant ads from the first attempt, before any broadening
     searches: Annotated[list[Search], operator.add]
     ads: list[Posting]  # every ad fetched so far, each id once
     postings: list[Posting]  # the ones worth analysing
     counts: Counts
+
+    # Analysis
+    readings: Annotated[list[Reading], operator.add]  # parallel batches all write here
+    rows: list[Row]
 
     # Notes every node can add to. The reducer appends instead of overwriting.
     trace: Annotated[list[str], operator.add]  # what the agent decided, and why

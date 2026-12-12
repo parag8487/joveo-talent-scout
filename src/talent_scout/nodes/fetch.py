@@ -59,6 +59,7 @@ def fetch(state: ScoutState, deps: Deps) -> dict:
     )
     return {
         "fetch_attempts": state.get("fetch_attempts", 0) + 1,
+        "ads_as_asked": state.get("ads_as_asked", counts["analysed"]),
         "searches": searches,
         "ads": ads,
         "postings": cleaned.postings,

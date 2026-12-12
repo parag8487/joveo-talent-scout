@@ -61,6 +61,8 @@ class Settings:
     search_radius_km: int = 30  # Adzuna's own default is 5, too small for a metro area
     window_days: int = 30
     target_postings: int = 150
+    min_postings: int = 30  # with fewer, broaden the search
+    max_broaden: int = 2
     max_postings: int = 400
     max_pages_per_attempt: int = 8  # keeps a whole run within a few dozen API requests
 

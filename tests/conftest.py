@@ -3,6 +3,7 @@ import re
 
 import pytest
 
+from talent_scout.analysis.skills import find_skills, level_from_title
 from talent_scout.config import Settings
 from talent_scout.deps import Deps
 from talent_scout.tools.offline import OfflineJobs
@@ -52,12 +53,24 @@ def call_per_title(messages, pages=2) -> list[dict]:
     return [{"name": "search_jobs", "args": {"title": t, "pages": pages, **plan}} for t in titles]
 
 
+def read_ads(messages) -> dict:
+    """Act like a model that reads the ads correctly."""
+    ads = re.findall(r"Ad (\d+)\nTitle: (.*)\nText: (.*)", messages[-1].content)
+    return {
+        "ads": [
+            {"number": int(n), "skills": find_skills(text), "level": level_from_title(title, "")}
+            for n, title, text in ads
+        ]
+    }
+
+
 def script(**changes) -> dict:
     """Answers for a whole run on "Data Analyst, Bangalore", with changes."""
     return {
         "ParsedRequest": [parsed()],
         "SearchPlanDraft": [PLAN_DRAFT],
         "tools": [call_per_title],
+        "AdBatch": [read_ads],
     } | changes
 
 

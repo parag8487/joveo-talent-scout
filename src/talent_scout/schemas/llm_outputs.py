@@ -8,6 +8,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
+from talent_scout.state import Level
+
 
 class ParsedRequest(BaseModel):
     role: str | None = Field(
@@ -66,3 +68,13 @@ class SearchPlanDraft(BaseModel):
         description="Up to 3 broader or neighbouring titles, for when too few ads turn up.",
     )
     rationale: str = Field(description="One sentence on why these titles.")
+
+
+class AdReading(BaseModel):
+    number: int = Field(description="The ad's number in the list.")
+    skills: list[str]
+    level: Level
+
+
+class AdBatch(BaseModel):
+    ads: list[AdReading] = Field(description="One entry for every ad in the list.")
