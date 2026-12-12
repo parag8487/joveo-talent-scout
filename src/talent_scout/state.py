@@ -17,6 +17,11 @@ class HiringRequest(TypedDict):
     work_mode: Literal["remote", "hybrid", "onsite", "any"]
 
 
+class QAPair(TypedDict):
+    question: str
+    answer: str
+
+
 class Posting(TypedDict):
     id: str
     title: str
@@ -47,7 +52,13 @@ class Search(TypedDict):
 
 class ScoutState(TypedDict, total=False):
     raw_request: str
+
+    # Intake and clarification
+    questions: list[str]  # still open; empty once the request is clear enough
+    qa: Annotated[list[QAPair], operator.add]
+    clarify_rounds: int
     request: HiringRequest
+
     postings: list[Posting]
 
     # Notes every node can add to. The reducer appends instead of overwriting.

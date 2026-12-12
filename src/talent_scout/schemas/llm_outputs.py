@@ -1,0 +1,56 @@
+"""What we ask the model to return.
+
+The field descriptions are part of the prompt: the model gets them with the schema.
+No field has a default, so the model has to answer every one.
+"""
+
+from typing import Literal
+
+from pydantic import BaseModel, Field, field_validator
+
+
+class ParsedRequest(BaseModel):
+    role: str | None = Field(
+        description="Job title to search for, such as 'Data Analyst'. Null if none is given."
+    )
+    role_is_ambiguous: bool = Field(
+        description="True if the title could mean jobs with different pay and skills."
+    )
+    role_question: str | None = Field(
+        description="If the role is missing or ambiguous: one short question that settles it "
+        "and names the likely options. Otherwise null."
+    )
+    location: str | None = Field(
+        description="City or region to search, in its usual English spelling. Null if there is "
+        "none, or if the request is for a whole country or for remote work."
+    )
+    location_scope: Literal["city", "region", "country", "remote", "missing"]
+    location_is_ambiguous: bool = Field(
+        description="True if the place is too large or too unclear to search well."
+    )
+    location_question: str | None = Field(
+        description="If the place is missing or ambiguous: one short question that settles it "
+        "and names the likely options. Otherwise null."
+    )
+    country_code: str | None = Field(
+        description="Two-letter ISO code of the country, such as 'in' or 'gb'. Null if the "
+        "request does not settle it."
+    )
+    seniority: str | None = Field(description="Seniority, only if the request states one.")
+    work_mode: Literal["remote", "hybrid", "onsite", "any"] = Field(
+        description="'any' unless the request states one."
+    )
+    assumptions: list[str] = Field(
+        description="Anything you filled in that the request and the answers do not say."
+    )
+
+    @field_validator("country_code")
+    @classmethod
+    def _lower_case(cls, value: str | None) -> str | None:
+        return value.strip().lower() or None if value else None
+
+    @property
+    def has_place(self) -> bool:
+        if self.location_scope in ("city", "region"):
+            return bool(self.location)
+        return self.location_scope != "missing"

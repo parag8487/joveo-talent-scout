@@ -1,0 +1,43 @@
+import pytest
+
+from talent_scout.config import Settings
+from talent_scout.deps import Deps
+from talent_scout.tools.offline import OfflineJobs
+from tests.fakes import ScriptedModel
+
+
+def parsed(**changes) -> dict:
+    """What the intake model returns for "Data Analyst, Bangalore", with changes."""
+    return {
+        "role": "Data Analyst",
+        "role_is_ambiguous": False,
+        "role_question": None,
+        "location": "Bangalore",
+        "location_scope": "city",
+        "location_is_ambiguous": False,
+        "location_question": None,
+        "country_code": "in",
+        "seniority": None,
+        "work_mode": "any",
+        "assumptions": [],
+    } | changes
+
+
+ENGINEER_TEXAS = parsed(
+    role="Engineer",
+    role_is_ambiguous=True,
+    role_question="Software, civil or mechanical engineering?",
+    location="Texas",
+    location_scope="region",
+    location_is_ambiguous=True,
+    location_question="All of Texas, or one metro area such as Austin or Houston?",
+    country_code="us",
+)
+
+
+@pytest.fixture
+def make_deps():
+    def make(script: dict, **settings) -> Deps:
+        return Deps(settings=Settings(**settings), model=ScriptedModel(script), jobs=OfflineJobs())
+
+    return make

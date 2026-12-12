@@ -56,6 +56,15 @@ class Settings:
     jobs_source: str = "auto"  # auto, adzuna or offline
     default_country: str = "us"
 
+    max_clarify_rounds: int = 2
+
+    def __post_init__(self) -> None:
+        if self.default_country not in COUNTRIES:
+            raise ValueError(
+                f"DEFAULT_COUNTRY is '{self.default_country}' but must be one of: "
+                + ", ".join(COUNTRIES)
+            )
+
     @property
     def use_offline_jobs(self) -> bool:
         if self.jobs_source == "auto":
