@@ -17,3 +17,13 @@ pip install -e ".[anthropic,dev]"
 cp .env.example .env               # then add your keys
 pytest
 ```
+
+## Run
+
+```bash
+talent-scout "Data Analyst, Bangalore"
+talent-scout "Engineer, Texas"                               # asks before it searches
+talent-scout "Engineer, Texas" --answers "Software" "Austin"
+```
+
+Without Adzuna keys it runs on made-up postings and says so.

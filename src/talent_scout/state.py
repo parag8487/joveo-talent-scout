@@ -22,6 +22,19 @@ class QAPair(TypedDict):
     answer: str
 
 
+class SearchPlan(TypedDict):
+    """What to search for. The user may edit it, so the fetch step keeps to it."""
+
+    titles: list[str]
+    broader_titles: list[str]  # held back until too few ads turn up
+    rationale: str
+    country: str
+    where: str  # "" means the whole country
+    radius_km: int | None
+    keywords: str
+    window_days: int
+
+
 class Posting(TypedDict):
     id: str
     title: str
@@ -50,6 +63,17 @@ class Search(TypedDict):
     error: str | None
 
 
+class Counts(TypedDict):
+    """Where every row the jobs API returned ended up. The rest add up to `fetched`."""
+
+    fetched: int
+    repeats: int  # the same ad, returned by more than one search
+    off_topic: int
+    reposts: int
+    over_cap: int
+    analysed: int
+
+
 class ScoutState(TypedDict, total=False):
     raw_request: str
 
@@ -59,7 +83,13 @@ class ScoutState(TypedDict, total=False):
     clarify_rounds: int
     request: HiringRequest
 
-    postings: list[Posting]
+    # Search
+    plan: SearchPlan
+    fetch_attempts: int
+    searches: Annotated[list[Search], operator.add]
+    ads: list[Posting]  # every ad fetched so far, each id once
+    postings: list[Posting]  # the ones worth analysing
+    counts: Counts
 
     # Notes every node can add to. The reducer appends instead of overwriting.
     trace: Annotated[list[str], operator.add]  # what the agent decided, and why

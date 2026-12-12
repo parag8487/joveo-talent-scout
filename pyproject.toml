@@ -22,6 +22,9 @@ openai = ["langchain-openai>=1.8"]
 google = ["langchain-google-genai>=4.6"]
 dev = ["pytest>=8", "ruff>=0.6"]
 
+[project.scripts]
+talent-scout = "talent_scout.cli:main"
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/talent_scout"]
 

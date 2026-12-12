@@ -58,6 +58,12 @@ class Settings:
 
     max_clarify_rounds: int = 2
 
+    search_radius_km: int = 30  # Adzuna's own default is 5, too small for a metro area
+    window_days: int = 30
+    target_postings: int = 150
+    max_postings: int = 400
+    max_pages_per_attempt: int = 8  # keeps a whole run within a few dozen API requests
+
     def __post_init__(self) -> None:
         if self.default_country not in COUNTRIES:
             raise ValueError(
@@ -99,6 +105,8 @@ def settings_from_env() -> Settings:
         adzuna_app_key=_env("ADZUNA_APP_KEY"),
         jobs_source=(_env("JOBS_SOURCE") or "auto").lower(),
         default_country=(_env("DEFAULT_COUNTRY") or "us").lower(),
+        search_radius_km=int(_env("SEARCH_RADIUS_KM") or Settings.search_radius_km),
+        target_postings=int(_env("TARGET_POSTINGS") or Settings.target_postings),
     )
 
 

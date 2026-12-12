@@ -1,3 +1,6 @@
+import json
+import re
+
 import pytest
 
 from talent_scout.config import Settings
@@ -33,6 +36,29 @@ ENGINEER_TEXAS = parsed(
     location_question="All of Texas, or one metro area such as Austin or Houston?",
     country_code="us",
 )
+
+
+PLAN_DRAFT = {
+    "other_titles": ["BI Analyst"],
+    "broader_titles": ["Business Analyst"],
+    "rationale": "The usual titles for this job in India.",
+}
+
+
+def call_per_title(messages, pages=2) -> list[dict]:
+    """Act like a model that follows the search plan it was shown."""
+    plan = json.loads(re.search(r"\{.*\}", messages[-1].content, re.S).group())
+    titles = plan.pop("titles")
+    return [{"name": "search_jobs", "args": {"title": t, "pages": pages, **plan}} for t in titles]
+
+
+def script(**changes) -> dict:
+    """Answers for a whole run on "Data Analyst, Bangalore", with changes."""
+    return {
+        "ParsedRequest": [parsed()],
+        "SearchPlanDraft": [PLAN_DRAFT],
+        "tools": [call_per_title],
+    } | changes
 
 
 @pytest.fixture

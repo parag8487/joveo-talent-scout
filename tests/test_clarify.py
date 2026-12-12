@@ -3,13 +3,13 @@ from langgraph.checkpoint.memory import InMemorySaver
 from talent_scout.graph import build_graph
 from talent_scout.nodes.clarify import pair_answers
 from talent_scout.runner import resume_run, start_run
-from tests.conftest import ENGINEER_TEXAS, parsed
+from tests.conftest import ENGINEER_TEXAS, parsed, script
 
 SOFTWARE_AUSTIN = parsed(role="Software Engineer", location="Austin", country_code="us")
 
 
 def test_a_clear_request_never_pauses(make_deps):
-    graph = build_graph(make_deps({"ParsedRequest": [parsed()]}))
+    graph = build_graph(make_deps(script()))
 
     step = start_run(graph, "Data Analyst, Bangalore")
 
@@ -19,7 +19,7 @@ def test_a_clear_request_never_pauses(make_deps):
 
 
 def test_an_ambiguous_request_pauses_and_resumes_on_the_same_thread(make_deps):
-    graph = build_graph(make_deps({"ParsedRequest": [ENGINEER_TEXAS, SOFTWARE_AUSTIN]}))
+    graph = build_graph(make_deps(script(ParsedRequest=[ENGINEER_TEXAS, SOFTWARE_AUSTIN])))
 
     paused = start_run(graph, "Engineer, Texas")
     assert paused.pause["type"] == "clarification"
@@ -35,7 +35,7 @@ def test_an_ambiguous_request_pauses_and_resumes_on_the_same_thread(make_deps):
 
 
 def test_the_pause_lives_in_the_checkpointer_not_in_the_process(make_deps):
-    deps = make_deps({"ParsedRequest": [ENGINEER_TEXAS, SOFTWARE_AUSTIN]})
+    deps = make_deps(script(ParsedRequest=[ENGINEER_TEXAS, SOFTWARE_AUSTIN]))
     checkpointer = InMemorySaver()
     paused = start_run(build_graph(deps, checkpointer), "Engineer, Texas")
 
@@ -46,7 +46,7 @@ def test_the_pause_lives_in_the_checkpointer_not_in_the_process(make_deps):
 
 
 def test_vague_answers_cannot_keep_it_asking_forever(make_deps):
-    deps = make_deps({"ParsedRequest": [ENGINEER_TEXAS]})
+    deps = make_deps(script(ParsedRequest=[ENGINEER_TEXAS]))
     graph = build_graph(deps)
 
     step = start_run(graph, "Engineer, Texas")
@@ -60,7 +60,7 @@ def test_vague_answers_cannot_keep_it_asking_forever(make_deps):
 
 
 def test_each_decision_is_reported_while_it_runs(make_deps):
-    graph = build_graph(make_deps({"ParsedRequest": [ENGINEER_TEXAS, SOFTWARE_AUSTIN]}))
+    graph = build_graph(make_deps(script(ParsedRequest=[ENGINEER_TEXAS, SOFTWARE_AUSTIN])))
     seen = []
 
     def note(node: str, line: str) -> None:
@@ -69,8 +69,8 @@ def test_each_decision_is_reported_while_it_runs(make_deps):
     paused = start_run(graph, "Engineer, Texas", on_trace=note)
     resume_run(graph, paused.thread_id, ["Software", "Austin"], on_trace=note)
 
-    assert [node for node, _ in seen] == ["intake", "clarify", "intake"]
-    assert seen[-1][1] == "Read as Software Engineer, Austin (US)."
+    assert [node for node, _ in seen][:4] == ["intake", "clarify", "intake", "plan"]
+    assert seen[2][1] == "Read as Software Engineer, Austin (US)."
 
 
 def test_answers_are_matched_to_their_questions():

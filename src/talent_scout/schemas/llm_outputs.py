@@ -54,3 +54,15 @@ class ParsedRequest(BaseModel):
         if self.location_scope in ("city", "region"):
             return bool(self.location)
         return self.location_scope != "missing"
+
+
+class SearchPlanDraft(BaseModel):
+    other_titles: list[str] = Field(
+        max_length=3,
+        description="Up to 3 other titles employers in this country use for the same job.",
+    )
+    broader_titles: list[str] = Field(
+        max_length=3,
+        description="Up to 3 broader or neighbouring titles, for when too few ads turn up.",
+    )
+    rationale: str = Field(description="One sentence on why these titles.")
