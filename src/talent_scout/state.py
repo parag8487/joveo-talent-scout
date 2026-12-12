@@ -70,7 +70,8 @@ class PaySummary(TypedDict):
     median: float | None
     p25: float | None
     p75: float | None
-    usable: int
+    usable: int  # ads
+    offers: int  # the same without an employer's repeated pay, behind median and range
     missing: int
     predicted: int  # guessed by the job board, so left out
     implausible: int

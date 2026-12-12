@@ -45,9 +45,13 @@ def build_facts(
         rarely = ["few ads state pay, and those may not be typical"]
         hidden = "; most do not" if share < 0.5 else ""
         text = f"{pay['usable']} of {ads} ads ({share:.0%}) state usable pay{hidden}. "
+        if pay["offers"] < pay["usable"]:
+            text += f"They hold {pay['offers']} different salaries, as repeats by one employer "
+            text += "count once. "
         text += describe_pay(pay, currency)
         doubts = wider + (rarely if share < FEW_STATE_PAY else [])
-        facts.append(_fact("pay", text, pay["usable"], doubts))
+        fact = _fact("pay", text, pay["usable"], doubts)
+        facts.append(fact | {"confidence": rate(pay["offers"], doubts)})
 
     if skills := common_skills(metrics["skills"]):
         doubts = list(wider)

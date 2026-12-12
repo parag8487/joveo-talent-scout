@@ -38,7 +38,8 @@ pause lets the user edit the search plan.
 - **The advertised title** is the requested one if 30 open ads use it. Going by volume alone
   recommended "Business Analyst" to someone hiring a Data Analyst.
 - **Pay** uses the period in the text only if it belongs to the same amount, as Adzuna has often
-  made the figure yearly already. Salaries guessed by Adzuna are left out.
+  made the figure yearly already. Salaries guessed by Adzuna are left out. An employer's repeated
+  pay counts once: nine Amazon ads with one range had squeezed the band.
 
 ## When things fail
 

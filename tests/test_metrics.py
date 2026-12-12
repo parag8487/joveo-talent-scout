@@ -64,6 +64,17 @@ def test_each_searched_title_gets_its_own_figures():
     assert (first["matches"], second["matches"]) == (400, 90)
 
 
+def test_one_employers_repeated_pay_counts_once():
+    grid = [row(n, company="Amazon", annual=169_000) for n in range(6)]
+    others = [row(10 + n, annual=annual) for n, annual in enumerate((100_000, 120_000, 130_000))]
+    unnamed = [row(20 + n, company="", annual=110_000) for n in range(2)]
+
+    pay = compute_metrics(grid + others + unnamed, TITLES)["pay"]
+
+    assert (pay["usable"], pay["offers"]) == (11, 6)
+    assert pay["median"] == 115_000
+
+
 def test_no_ads_gives_empty_figures_not_a_crash():
     metrics = compute_metrics([], TITLES)
 

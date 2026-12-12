@@ -5,7 +5,7 @@ from collections import Counter, defaultdict
 
 from talent_scout.analysis.postings import title_matches
 from talent_scout.analysis.salary import summarise_pay
-from talent_scout.state import Employers, Metrics, Row, SkillCount, TitleStats
+from talent_scout.state import Employers, Metrics, PaySummary, Row, SkillCount, TitleStats
 
 _LEGAL_FORMS = re.compile(
     r"\b(private|pvt|limited|ltd|llp|llc|inc|incorporated|corp|corporation|plc|gmbh|co)\b"
@@ -17,7 +17,7 @@ def compute_metrics(rows: list[Row], matches: dict[str, int]) -> Metrics:
     senior = sum(row["level"] in ("senior", "lead") for row in rows)
     return Metrics(
         ads=len(rows),
-        pay=summarise_pay([row["pay"] for row in rows]),
+        pay=count_pay(rows),
         ads_with_skills=sum(bool(row["skills"]) for row in rows),
         skills=count_skills(rows),
         levels=dict(Counter(row["level"] for row in rows)),
@@ -25,6 +25,24 @@ def compute_metrics(rows: list[Row], matches: dict[str, int]) -> Metrics:
         employers=count_employers(rows),
         titles=_per_title(rows, matches),
     )
+
+
+def count_pay(rows: list[Row]) -> PaySummary:
+    """An employer that offers the same pay in many ads counts once.
+
+    Large employers publish one pay range for a whole level. Nine Amazon ads with the same
+    range once made the bottom of the salary band equal to its median.
+    """
+    pays, seen, usable = [], set(), 0
+    for row in rows:
+        if row["pay"]["annual"] is not None:
+            usable += 1
+            offer = (row["company"].lower() or row["id"], row["pay"]["annual"])
+            if offer in seen:
+                continue
+            seen.add(offer)
+        pays.append(row["pay"])
+    return summarise_pay(pays) | {"usable": usable}
 
 
 def count_skills(rows: list[Row]) -> list[SkillCount]:
@@ -76,7 +94,7 @@ def _per_title(rows: list[Row], matches: dict[str, int]) -> list[TitleStats]:
             title=title,
             matches=matches[title],
             ads=len(group),
-            pay=summarise_pay([row["pay"] for row in group]),
+            pay=count_pay(group),
             skills=count_skills(group),
         )
         for title, group in groups.items()

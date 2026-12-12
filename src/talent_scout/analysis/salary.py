@@ -109,6 +109,7 @@ def summarise_pay(pays: list[Pay]) -> PaySummary:
         p25=p25,
         p75=p75,
         usable=len(annual),
+        offers=len(annual),
         missing=statuses.count("missing"),
         predicted=statuses.count("predicted"),
         implausible=statuses.count("implausible"),

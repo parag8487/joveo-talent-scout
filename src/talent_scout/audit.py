@@ -35,8 +35,12 @@ def audit(brief: dict) -> list[Check]:
     same("ads in the run notes", counts["analysed"], len(ads))
     same("rows fetched", counts["fetched"], sum(n for k, n in counts.items() if k != "fetched"))
 
-    pay = sorted(ad["pay"]["annual"] for ad in ads if ad["pay"]["annual"] is not None)
-    same("ads with usable pay", metrics["pay"]["usable"], len(pay))
+    paid = [ad for ad in ads if ad["pay"]["annual"] is not None]
+    same("ads with usable pay", metrics["pay"]["usable"], len(paid))
+    # The same pay from the same employer counts once. Ads without a name stay apart.
+    once = {(ad["company"].lower() or ad["id"], ad["pay"]["annual"]) for ad in paid}
+    pay = sorted(annual for _, annual in once)
+    same("different salaries", metrics["pay"]["offers"], len(pay))
     same("median pay", metrics["pay"]["median"], _quantile(pay, 0.5) if pay else None)
     if metrics["pay"]["p25"] is not None:
         same("lower quartile", metrics["pay"]["p25"], _quantile(pay, 0.25))

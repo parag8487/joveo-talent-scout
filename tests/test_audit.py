@@ -42,6 +42,26 @@ def test_ads_that_name_no_skill_are_left_out_of_the_shares(make_deps):
     assert problems(brief) == []
 
 
+def test_repeated_pay_is_recounted_the_same_way(make_deps):
+    class OneBigEmployer(OfflineJobs):
+        def search(self, query):
+            result = super().search(query)
+            for posting in result.postings[::3]:
+                posting |= {"company": "Amazon", "salary_min": 9e5, "salary_max": 9e5}
+            return result
+
+    deps = make_deps(script())
+    deps.jobs = OneBigEmployer()
+    brief = start_run(build_graph(deps), "Data Analyst, Bangalore").state["brief"]
+
+    assert brief["metrics"]["pay"]["offers"] < brief["metrics"]["pay"]["usable"]
+    assert problems(brief) == []
+
+
+def change_offers(brief):
+    brief["metrics"]["pay"]["offers"] += 1
+
+
 def change_median(brief):
     brief["metrics"]["pay"]["median"] += 1000
 
@@ -84,8 +104,9 @@ def double_every_yearly_pay(brief):
 
 @pytest.mark.parametrize(
     "tamper",
-    [change_median, change_skill, change_ads_with_skills, drop_posting, change_band, change_counts,
-     change_evidence, change_yearly_pay, double_every_yearly_pay],
+    [change_median, change_offers, change_skill, change_ads_with_skills, drop_posting,
+     change_band, change_counts, change_evidence, change_yearly_pay,
+     double_every_yearly_pay],
 )  # fmt: skip
 def test_any_changed_figure_is_found(brief, tamper):
     tamper(brief)

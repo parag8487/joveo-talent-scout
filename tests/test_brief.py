@@ -142,7 +142,7 @@ def test_low_disclosure_lowers_the_confidence_of_pay():
     metrics = {
         "ads": 150,
         "ads_with_skills": 0,
-        "pay": {"median": 900_000, "p25": 700_000, "p75": 1_200_000, "usable": 20},
+        "pay": {"median": 900_000, "p25": 700_000, "p75": 1_200_000, "usable": 20, "offers": 20},
         "skills": [], "levels": {}, "senior_share": 0,
         "titles": [{"title": "X", "matches": 150}],
         "employers": {"named": 0, "ads_without_name": 150, "top": [], "top5_share": 0},
@@ -160,7 +160,7 @@ def facts_for(**changes):
     metrics = {
         "ads": 64,
         "ads_with_skills": 14,
-        "pay": {"median": None, "p25": None, "p75": None, "usable": 0},
+        "pay": {"median": None, "p25": None, "p75": None, "usable": 0, "offers": 0},
         "skills": [], "levels": {}, "senior_share": 0,
         "titles": [{"title": "X", "matches": 64}],
         "employers": {"named": 0, "ads_without_name": 64, "top": [], "top5_share": 0},
@@ -189,6 +189,16 @@ def test_ads_that_do_not_state_a_level_are_counted_as_such():
     assert "36% of ads ask for senior or lead level" in text
     assert "5% for mid level" in text
     assert "59% do not say" in text
+
+
+def test_repeated_pay_is_explained_and_lowers_the_confidence():
+    pay = {"median": 169_000, "p25": 135_000, "p75": 200_000, "usable": 40, "offers": 17}
+
+    fact = facts_for(pay=pay)["pay"]
+
+    assert "40 of 64 ads" in fact["text"]
+    assert "17 different salaries" in fact["text"]
+    assert (fact["ads"], fact["confidence"]) == (40, "Low")
 
 
 def test_money_is_rounded_to_what_the_data_supports():

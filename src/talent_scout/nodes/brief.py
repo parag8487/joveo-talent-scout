@@ -168,11 +168,11 @@ def _recommend(best: TitleStats, metrics: Metrics, currency: str, rationale: str
             low=round_pay(pay["p25"]),
             high=round_pay(pay["p75"]),
             median=round_pay(pay["median"]),
-            basis=f"the middle half of {pay['usable']} salaries from {basis}",
+            basis=f"the middle half of {pay['offers']} salaries from {basis}",
         )
         note = "Offers below the band are lower than three in four ads that state pay."
     elif pay["usable"]:
-        note = f"No band from only {pay['usable']} salaries. {describe_pay(pay, currency)}"
+        note = f"No band from only {pay['offers']} salaries. {describe_pay(pay, currency)}"
     else:
         note = "No band, because none of the ads state usable pay."
     skills = common_skills(best["skills"]) or common_skills(metrics["skills"])
