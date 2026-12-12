@@ -147,7 +147,7 @@ def test_low_disclosure_lowers_the_confidence_of_pay():
         "titles": [{"title": "X", "matches": 150}],
         "employers": {"named": 0, "ads_without_name": 150, "top": [], "top5_share": 0},
     }  # fmt: skip
-    facts = build_facts(metrics, rows=[], role="X", place="Y", currency="INR",
+    facts = build_facts(metrics, rows=[], place="Y", currency="INR",
                         broadened=False)  # fmt: skip
 
     (pay,) = [f for f in facts if f["id"] == "pay"]
@@ -165,7 +165,7 @@ def facts_for(**changes):
         "titles": [{"title": "X", "matches": 64}],
         "employers": {"named": 0, "ads_without_name": 64, "top": [], "top5_share": 0},
     } | changes  # fmt: skip
-    facts = build_facts(metrics, rows=[], role="X", place="Y", currency="INR", broadened=False)
+    facts = build_facts(metrics, rows=[], place="Y", currency="INR", broadened=False)
     return {fact["id"]: fact for fact in facts}
 
 

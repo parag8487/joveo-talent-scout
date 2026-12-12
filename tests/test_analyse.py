@@ -27,6 +27,7 @@ def state(count, **changes):
     return {
         "postings": ads(count),
         "request": {"role": "Data Analyst", "country": "in"},
+        "currency": "INR",
         "plan": {"titles": ["Data Analyst"], "broader_titles": []},
         "ads_as_asked": count,
         "searches": [{"title": "Data Analyst", "matches": count, "error": None}],

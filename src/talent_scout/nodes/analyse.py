@@ -9,7 +9,6 @@ from talent_scout.analysis.metrics import compute_metrics
 from talent_scout.analysis.outlook import decide_outlook
 from talent_scout.analysis.salary import read_pay
 from talent_scout.analysis.skills import find_skills, level_from_title, mentions, merge_skills
-from talent_scout.config import COUNTRIES
 from talent_scout.deps import Deps
 from talent_scout.llm import StructuredOutputError, structured_call
 from talent_scout.prompts import analyse as prompts
@@ -72,7 +71,7 @@ def analyse(task: BatchTask, deps: Deps) -> dict:
 
 def aggregate(state: ScoutState) -> dict:
     """One row per ad. Every figure in the brief is counted from these rows."""
-    currency = COUNTRIES[state["request"]["country"]].currency
+    currency = state["currency"]
     by_id = {reading["id"]: reading for reading in state.get("readings", [])}
     ads = state["postings"]
     # Only now, with all batches in, can one spelling be chosen for the whole brief.

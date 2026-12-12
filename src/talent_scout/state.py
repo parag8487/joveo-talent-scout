@@ -187,6 +187,8 @@ class Counts(TypedDict):
 
 class ScoutState(TypedDict, total=False):
     raw_request: str
+    review_plan: bool  # pause so the user can edit the search plan
+    currency: str  # the one pay is reported in
 
     # Intake and clarification
     questions: list[str]  # still open; empty once the request is clear enough

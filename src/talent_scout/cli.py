@@ -11,12 +11,15 @@ import re
 import sys
 from pathlib import Path
 
+from langgraph.graph.state import CompiledStateGraph
+
 from talent_scout.config import Settings, get_settings, missing_llm_key
 from talent_scout.deps import make_deps
 from talent_scout.graph import build_graph
+from talent_scout.memory import open_memory
 from talent_scout.nodes.clarify import NO_ANSWER
 from talent_scout.render import to_markdown
-from talent_scout.runner import resume_run, start_run
+from talent_scout.runner import RunStep, load_run, resume_run, start_run
 from talent_scout.schemas.brief import Brief
 
 
@@ -36,23 +39,44 @@ def main(argv: list[str] | None = None) -> int:
         # simple rules looks like a working one. Stop instead.
         if name := missing_llm_key(settings.llm_model):
             raise ValueError(f"{name} is not set. Add it to .env (see .env.example).")
-        graph = build_graph(make_deps(settings))
+        deps = make_deps(settings)
     except (ValueError, ImportError) as exc:
         _say(f"Cannot start: {exc}")
         return 2
     for note in startup_notes(settings):
         _say(note)
 
-    given = list(args.answers)
-    step = start_run(graph, args.request, on_trace=_show_decision)
-    while step.pause:
-        step = resume_run(graph, step.thread_id, _ask(step.pause, given), on_trace=_show_decision)
+    with open_memory() as (checkpointer, store):
+        graph = build_graph(deps, checkpointer, store)
+        try:
+            step = load_run(graph, args.resume) if args.resume else _start(graph, args)
+        except ValueError as exc:
+            _say(str(exc))
+            return 2
+        given = list(args.answers)
+        while step.pause:
+            try:
+                answer = _ask(step.pause, given)
+            except KeyboardInterrupt:
+                _say(f"\nPaused. Go on later with: talent-scout --resume {step.thread_id}")
+                return 130
+            step = resume_run(graph, step.thread_id, answer, on_trace=_show_decision)
 
     brief = Brief.model_validate(step.state["brief"])
     print(to_markdown(brief))
     if args.out:
         _save(brief, args.out)
     return 0
+
+
+def _start(graph: CompiledStateGraph, args: argparse.Namespace) -> RunStep:
+    return start_run(
+        graph,
+        args.request,
+        review=args.review,
+        currency=args.currency,
+        on_trace=_show_decision,
+    )
 
 
 def startup_notes(settings: Settings) -> list[str]:
@@ -68,7 +92,23 @@ def startup_notes(settings: Settings) -> list[str]:
     return notes
 
 
-def _ask(pause: dict, given: list[str]) -> list[str]:
+def _ask(pause: dict, given: list[str]) -> list[str] | dict:
+    return _edit_plan(pause["plan"]) if pause["type"] == "plan_review" else _answer(pause, given)
+
+
+def _edit_plan(plan: dict) -> dict:
+    """Show the plan and take new titles and a new place. Enter keeps what is there."""
+    _say("\nSearch plan (press Enter to keep a line):")
+    edits = {}
+    if titles := _read(f"  Titles [{', '.join(plan['titles'])}] > "):
+        edits["titles"] = titles.split(",")
+    if place := _read(f"  Place [{plan['where'] or 'whole country'}] > "):
+        edits["where"] = place
+    _say("")
+    return edits
+
+
+def _answer(pause: dict, given: list[str]) -> list[str]:
     """Put the questions to the user, after using up any answers given up front."""
     answers = []
     _say("\nBefore searching:")
@@ -78,14 +118,19 @@ def _ask(pause: dict, given: list[str]) -> list[str]:
             answers.append(given.pop(0))
             _say(f"  > {answers[-1]}")
             continue
-        try:
-            print("  > ", end="", file=sys.stderr, flush=True)
-            answers.append(input())
-        except EOFError:  # run from a script, so nobody can answer
-            answers.append("")
-            _say(NO_ANSWER)
+        answers.append(_read("  > "))
+        if not answers[-1]:
+            _say(f"  {NO_ANSWER}")
     _say("")
     return answers
+
+
+def _read(prompt: str) -> str:
+    print(prompt, end="", file=sys.stderr, flush=True)
+    try:
+        return input().strip()
+    except EOFError:  # run from a script, so nobody can answer
+        return ""
 
 
 def _show_decision(node: str, line: str) -> None:
@@ -94,7 +139,8 @@ def _show_decision(node: str, line: str) -> None:
 
 def _save(brief: Brief, folder: Path) -> None:
     folder.mkdir(parents=True, exist_ok=True)
-    name = re.sub(r"\W+", "-", brief.request.lower()).strip("-")[:60]
+    # Not after the request: the answers or an edited plan can lead to another place.
+    name = re.sub(r"\W+", "-", f"{brief.role} {brief.place}".lower()).strip("-")[:60]
     for suffix, text in ((".json", brief.model_dump_json(indent=2)), (".md", to_markdown(brief))):
         path = folder / (name + suffix)
         path.write_text(text, encoding="utf-8", newline="\n")
@@ -108,10 +154,23 @@ def _say(text: str) -> None:
 
 def _parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="talent-scout", description=__doc__.splitlines()[0])
-    parser.add_argument("request", help='a hiring request, such as "Data Analyst, Bangalore"')
+    parser.add_argument(
+        "request", nargs="?", help='a hiring request, such as "Data Analyst, Bangalore"'
+    )
     parser.add_argument(
         "--answers", nargs="*", default=[], help="answers to the questions, in order"
     )
+    parser.add_argument(
+        "--review", action="store_true", help="approve or edit the search plan first"
+    )
+    parser.add_argument(
+        "--currency",
+        help="report pay in this currency, now and in later runs (USD, INR, ... or local)",
+    )
+    parser.add_argument("--resume", metavar="ID", help="go on with a run that was left paused")
     parser.add_argument("--out", type=Path, help="folder to save the brief in, as .json and .md")
     parser.add_argument("-v", "--verbose", action="store_true", help="show log messages")
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    if bool(args.request) == bool(args.resume):
+        parser.error("give either a hiring request or --resume ID")
+    return args

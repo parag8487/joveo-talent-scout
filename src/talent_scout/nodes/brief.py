@@ -29,12 +29,11 @@ MIN_ADS_FOR_TITLE = 30
 
 def brief(state: ScoutState, deps: Deps) -> dict:
     request, metrics, outlook = state["request"], state["metrics"], state["outlook"]
-    currency = COUNTRIES[request["country"]].currency
+    currency = state["currency"]
     place = _place(state)
     facts = build_facts(
         metrics,
         rows=state["rows"],
-        role=request["role"],
         place=place,
         currency=currency,
         broadened=_was_broadened(state),

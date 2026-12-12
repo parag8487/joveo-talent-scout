@@ -12,7 +12,6 @@ def build_facts(
     metrics: Metrics,
     *,
     rows: list[Row],
-    role: str,
     place: str,
     currency: str,
     broadened: bool,
@@ -22,12 +21,12 @@ def build_facts(
         return []
     wider = ["the search was made wider than the request"] if broadened else []
 
-    employers, matches = metrics["employers"], metrics["titles"][0]["matches"]
+    employers, main = metrics["employers"], metrics["titles"][0]
     facts = [
         _fact(
             "demand",
-            f'{matches} open ads match "{role}" ({place}). {ads} relevant ads were analysed, '
-            f"from {employers['named']} named employers.",
+            f'{main["matches"]} open ads match "{main["title"]}" ({place}). {ads} relevant ads '
+            f"were analysed, from {employers['named']} named employers.",
             ads,
             wider,
         )

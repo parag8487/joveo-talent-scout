@@ -24,7 +24,12 @@ pytest
 talent-scout "Data Analyst, Bangalore"
 talent-scout "Engineer, Texas"                               # asks before it searches
 talent-scout "Engineer, Texas" --answers "Software" "Austin"
+talent-scout "Data Analyst, Bangalore" --review              # shows the plan for you to edit
+talent-scout "Data Analyst, Bangalore" --currency USD        # remembered, until --currency local
 talent-scout "Data Analyst, Bangalore" --out runs            # saves the brief as JSON and Markdown
 ```
+
+Press Ctrl+C at a question to leave the run paused. It prints the command to resume it.
+Paused runs and preferences are kept in `.talent-scout/` in the current folder.
 
 Without Adzuna keys it runs on made-up postings and says so.
