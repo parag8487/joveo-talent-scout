@@ -21,7 +21,8 @@ dependencies = [
 anthropic = ["langchain-anthropic>=1.9"]
 openai = ["langchain-openai>=1.8"]
 google = ["langchain-google-genai>=4.6"]
-dev = ["pytest>=8", "ruff>=0.6"]
+ui = ["fastapi>=0.115", "uvicorn>=0.30"]
+dev = ["pytest>=8", "ruff>=0.6", "fastapi>=0.115"]
 
 [project.scripts]
 talent-scout = "talent_scout.cli:main"

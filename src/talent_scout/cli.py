@@ -13,6 +13,7 @@ from pathlib import Path
 
 from langgraph.graph.state import CompiledStateGraph
 
+from talent_scout.audit import audit_file
 from talent_scout.config import Settings, get_settings, missing_llm_key
 from talent_scout.deps import make_deps
 from talent_scout.graph import build_graph
@@ -30,6 +31,8 @@ def main(argv: list[str] | None = None) -> int:
         stream.reconfigure(encoding="utf-8")
 
     args = _parse_args(argv)
+    if args.audit:
+        return _audit(args.audit)
     logging.basicConfig(
         level=logging.INFO if args.verbose else logging.WARNING, format="%(levelname)s %(message)s"
     )
@@ -67,6 +70,19 @@ def main(argv: list[str] | None = None) -> int:
     if args.out:
         _save(brief, args.out)
     return 0
+
+
+def _audit(path: Path) -> int:
+    try:
+        checks = audit_file(path)
+    except (OSError, ValueError, KeyError) as exc:
+        _say(f"Cannot read {path} as a brief: {exc!r}")
+        return 2
+    for passed, line in checks:
+        print(f"{'ok   ' if passed else 'WRONG'} {line}")
+    failed = sum(not passed for passed, _ in checks)
+    print(f"{failed} checks failed." if failed else f"All {len(checks)} checks passed.")
+    return 1 if failed else 0
 
 
 def _start(graph: CompiledStateGraph, args: argparse.Namespace) -> RunStep:
@@ -170,7 +186,10 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument("--resume", metavar="ID", help="go on with a run that was left paused")
     parser.add_argument("--out", type=Path, help="folder to save the brief in, as .json and .md")
     parser.add_argument("-v", "--verbose", action="store_true", help="show log messages")
+    parser.add_argument(
+        "--audit", type=Path, metavar="FILE", help="recount the figures in a saved .json brief"
+    )
     args = parser.parse_args(argv)
-    if bool(args.request) == bool(args.resume):
-        parser.error("give either a hiring request or --resume ID")
+    if sum(map(bool, (args.request, args.resume, args.audit))) != 1:
+        parser.error("give a hiring request, --resume ID or --audit FILE")
     return args

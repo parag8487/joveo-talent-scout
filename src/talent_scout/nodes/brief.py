@@ -51,6 +51,7 @@ def brief(state: ScoutState, deps: Deps) -> dict:
         request=state["raw_request"],
         role=request["role"],
         place=place,
+        currency=currency,
         generated_on=date.today().isoformat(),
         summary=summary,
         caveats=_caveats(state, deps.jobs.name),

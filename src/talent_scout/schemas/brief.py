@@ -53,6 +53,7 @@ class Brief(BaseModel):
     request: str
     role: str
     place: str
+    currency: str = Field(description="Every `annual` figure is in this currency.")
     generated_on: str
     summary: str
     caveats: list[str]

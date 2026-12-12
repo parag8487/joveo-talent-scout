@@ -27,6 +27,14 @@ talent-scout "Engineer, Texas" --answers "Software" "Austin"
 talent-scout "Data Analyst, Bangalore" --review              # shows the plan for you to edit
 talent-scout "Data Analyst, Bangalore" --currency USD        # remembered, until --currency local
 talent-scout "Data Analyst, Bangalore" --out runs            # saves the brief as JSON and Markdown
+talent-scout --audit runs/data-analyst-bangalore-india.json  # recounts its figures from the ads
+```
+
+Or in the browser, with both pauses and live progress:
+
+```bash
+pip install -e ".[ui]"
+uvicorn --factory talent_scout.ui.app:from_settings
 ```
 
 Press Ctrl+C at a question to leave the run paused. It prints the command to resume it.

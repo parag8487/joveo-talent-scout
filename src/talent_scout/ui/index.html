@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Talent Market Scout</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --page: light-dark(#f7f7f5, #171816);
+    --card: light-dark(#ffffff, #20211f);
+    --text: light-dark(#1d1f1c, #e9e9e5);
+    --muted: light-dark(#62665e, #a3a79e);
+    --line: light-dark(#dddfd8, #373a35);
+    --accent: light-dark(#17624a, #6fc5a5);
+    --on-accent: light-dark(#ffffff, #10201a);
+    --warn: light-dark(#8a5300, #e5b567);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 52rem; margin: 0 auto; padding: 2rem 1rem 4rem; }
+  h1 { font-size: 1.5rem; margin: 0 0 .25rem; }
+  h2 { font-size: 1.15rem; margin: 2rem 0 .75rem; }
+  h3 { font-size: 1rem; margin: 0; }
+  p { margin: .4rem 0; }
+  a { color: var(--accent); }
+  .muted { color: var(--muted); }
+  .small { font-size: .875rem; }
+  form, .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 1rem; }
+  form { display: grid; gap: .75rem; margin-top: 1rem; }
+  label { display: grid; gap: .25rem; }
+  .row { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; align-items: center; }
+  .check { display: flex; gap: .5rem; align-items: center; }
+  input:not([type=checkbox]) { font: inherit; color: inherit; background: var(--page); border: 1px solid var(--line); border-radius: 6px; padding: .5rem .65rem; width: 100%; }
+  .short { width: 7rem !important; }
+  button { font: inherit; border-radius: 6px; border: 1px solid var(--accent); padding: .5rem 1rem; background: var(--accent); color: var(--on-accent); cursor: pointer; }
+  button.plain { background: none; color: var(--accent); }
+  button:disabled { opacity: .5; cursor: default; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #progress { list-style: none; margin: 1rem 0 0; padding: 0; }
+  #progress li { display: grid; grid-template-columns: 6.5rem 1fr; gap: .5rem; padding: .2rem 0; font-size: .875rem; }
+  #progress b { font-weight: 500; color: var(--muted); }
+  .caveat { border-left: 3px solid var(--warn); padding-left: .75rem; font-size: .9rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: .75rem; }
+  .big { font-size: 1.2rem; font-weight: 600; }
+  .insight { padding: .9rem 0; border-top: 1px solid var(--line); }
+  .insight header { display: flex; justify-content: space-between; gap: 1rem; }
+  .bar { display: grid; grid-template-columns: 10rem 1fr 3rem; gap: .6rem; align-items: center; font-size: .9rem; padding: .15rem 0; }
+  .bar i { display: block; height: .6rem; border-radius: 3px; background: var(--accent); }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: .875rem; }
+  th, td { text-align: left; padding: .4rem .6rem .4rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  summary { cursor: pointer; }
+  details { margin-top: 1rem; }
+  @media (max-width: 30rem) { .bar { grid-template-columns: 7rem 1fr 3rem; } #progress li { grid-template-columns: 1fr; gap: 0; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Talent Market Scout</h1>
+  <p class="muted">Type a role and a place. You get a short market brief counted from live job ads.</p>
+
+  <form id="ask">
+    <label>Hiring request
+      <input id="request" required minlength="2" maxlength="300" placeholder="Data Analyst, Bangalore" autocomplete="off">
+    </label>
+    <div class="row">
+      <label class="check"><input type="checkbox" id="review"> Let me check the search plan first</label>
+      <label class="check">Currency <input id="currency" class="short" maxlength="5" placeholder="USD, local"></label>
+      <button>Scout</button>
+    </div>
+  </form>
+
+  <ul id="progress" aria-live="polite"></ul>
+  <div id="pause"></div>
+  <article id="brief"></article>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+// Text from ads and from the model only ever goes in as text, never as HTML.
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children.filter((child) => child !== null));
+  return node;
+}
+
+async function run(path, body) {
+  $("ask").querySelector("button").disabled = true;
+  $("pause").replaceChildren();
+  const working = el("li", {}, el("b", {}, "working"), "…");
+  $("progress").append(working);
+  try {
+    const response = await fetch(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    if (!response.ok) throw new Error("The server did not accept that request.");
+    await readLines(response, (event) => show(event, working));
+  } catch (error) {
+    show({ type: "error", message: error.message }, working);
+  }
+  working.remove();
+  $("ask").querySelector("button").disabled = false;
+}
+
+async function readLines(response, handle) {
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let rest = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return;
+    const lines = (rest + value).split("\n");
+    rest = lines.pop();
+    for (const line of lines) handle(JSON.parse(line));
+  }
+}
+
+function show(event, working) {
+  if (event.type === "trace") working.before(el("li", {}, el("b", {}, event.node.replace("_", " ")), event.line));
+  if (event.type === "error") $("pause").replaceChildren(el("p", { className: "caveat", role: "alert" }, event.message));
+  if (event.type === "pause") showPause(event);
+  if (event.type === "brief") showBrief(event.brief, event.markdown);
+}
+
+function showPause({ thread_id, pause }) {
+  const isPlan = pause.type === "plan_review";
+  const fields = isPlan
+    ? [["Job titles, separated by commas", pause.plan.titles.join(", ")], ["City or region (empty for the whole country)", pause.plan.where]]
+    : pause.questions.map((question) => [question, ""]);
+  const inputs = fields.map(([, value]) => el("input", { value, autocomplete: "off" }));
+  const form = el("form", {},
+    el("h2", { style: "margin:0" }, isPlan ? "Is this the right search?" : "Before searching"),
+    ...fields.map(([text], i) => el("label", {}, text, inputs[i])),
+    el("div", {}, el("button", {}, isPlan ? "Search" : "Continue")));
+  form.onsubmit = (submit) => {
+    submit.preventDefault();
+    const values = inputs.map((input) => input.value);
+    const answer = isPlan ? { titles: values[0].split(","), where: values[1] } : values;
+    run(`/api/runs/${thread_id}/answer`, { answer });
+  };
+  $("pause").replaceChildren(form);
+  inputs[0].focus();
+}
+
+const number = (value) => Math.round(value).toLocaleString("en-US");
+const tile = (label, value, note) =>
+  el("div", { className: "card" }, el("div", { className: "muted small" }, label), el("div", { className: "big" }, value), el("p", { className: "small" }, note));
+const list = (items) => el("ul", { className: "small" }, ...items.map((item) => el("li", {}, item)));
+
+function showBrief(brief, markdown) {
+  const rec = brief.recommendation, band = rec.salary_band, notes = brief.run_notes;
+  const skills = brief.metrics.skills.filter((skill) => skill.ads >= 3).slice(0, 10);  // as in facts.py
+  $("brief").replaceChildren(
+    el("h2", { style: "font-size:1.35rem" }, `${brief.role}, ${brief.place}`),
+    el("p", {}, brief.summary),
+    ...brief.caveats.map((caveat) => el("p", { className: "caveat" }, caveat)),
+    el("div", { className: "grid", style: "margin-top:1rem" },
+      tile("Hiring outlook", brief.outlook.label, brief.outlook.reason),
+      tile("Advertise as", rec.title, rec.title_rationale),
+      tile("Salary band, yearly", band ? `${band.currency} ${number(band.low)} to ${number(band.high)}` : "No band", band ? `Median ${number(band.median)}, ${band.basis}.` : rec.salary_note)),
+    el("h2", {}, "Skills employers name"),
+    el("p", { className: "small muted" }, skills.length
+      ? `Share of the ${brief.metrics.ads_with_skills} ads that name a skill in the text we can see.`
+      : "Too few ads name the same skill."),
+    ...skills.map((skill) =>
+      el("div", { className: "bar" }, skill.name, el("i", { style: `width:${Math.max(1, skill.share * 100)}%` }), `${Math.round(skill.share * 100)}%`)),
+    el("h2", {}, "Insights"),
+    ...brief.insights.map(showInsight),
+    el("details", {}, el("summary", {}, `The ${brief.postings.length} ads behind these figures`), adTable(brief)),
+    el("details", {}, el("summary", {}, "Run notes"),
+      el("h3", {}, "Questions"), list(notes.questions.length ? notes.questions.map((qa) => `${qa.question} ${qa.answer}`) : ["None were needed."]),
+      el("h3", {}, "Where the ads went"), list(Object.entries(notes.counts).map(([name, count]) => `${count} ${name.replace("_", " ")}`)),
+      el("h3", {}, "Assumptions and warnings"), list([...notes.assumptions, ...notes.warnings, notes.exchange_rates])),
+    el("div", { className: "row", style: "margin-top:1.5rem" },
+      download("Download JSON", "brief.json", JSON.stringify(brief, null, 2)), download("Download Markdown", "brief.md", markdown)),
+    notes.data_source === "adzuna" ? el("p", { className: "small muted" }, "Job ads by ", el("a", { href: "https://www.adzuna.com" }, "Adzuna"), ".") : "");
+}
+
+function showInsight(insight) {
+  const why = insight.doubts.length ? ` Lowered because ${insight.doubts.join(" and ")}.` : "";
+  return el("section", { className: "insight" },
+    el("header", {}, el("h3", {}, insight.topic[0].toUpperCase() + insight.topic.slice(1)),
+      el("span", { className: "small muted" }, `${insight.confidence} confidence, ${insight.ads} ads`)),
+    insight.text === insight.evidence ? null : el("p", {}, insight.text),
+    el("p", { className: "small muted" }, insight.evidence + why));
+}
+
+function adTable(brief) {
+  const cells = (ad) => [
+    /^https?:/.test(ad.url) ? el("a", { href: ad.url, target: "_blank", rel: "noopener noreferrer" }, ad.title) : ad.title,
+    ad.company || "not named", ad.location,
+    ad.pay.annual ? `${brief.currency} ${number(ad.pay.annual)}` : ad.pay.status,
+    ad.skills.join(", "),
+  ];
+  return el("div", { className: "scroll" }, el("table", {},
+    el("tr", {}, ...["Title", "Employer", "Place", "Yearly pay", "Skills"].map((name) => el("th", {}, name))),
+    ...brief.postings.map((ad) => el("tr", {}, ...cells(ad).map((cell) => el("td", {}, cell))))));
+}
+
+function download(label, name, text) {
+  const button = el("button", { className: "plain", type: "button" }, label);
+  button.onclick = () => {
+    const url = URL.createObjectURL(new Blob([text]));
+    el("a", { href: url, download: name }).click();
+    URL.revokeObjectURL(url);
+  };
+  return button;
+}
+
+$("ask").onsubmit = (submit) => {
+  submit.preventDefault();
+  $("progress").replaceChildren();
+  $("brief").replaceChildren();
+  run("/api/runs", { request: $("request").value, review: $("review").checked, currency: $("currency").value.trim() || null });
+};
+</script>
+</body>
+</html>
