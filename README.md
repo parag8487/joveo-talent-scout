@@ -58,6 +58,18 @@ uvicorn --factory talent_scout.ui.app:from_settings
 `python -m evals.ask_or_skip` measures how well your model decides when to ask, on 36
 labelled requests. 12 of them share no words with the examples in the prompt.
 
+## Samples
+
+Real runs of 13 December 2026, each as the brief and as JSON with every ad that was counted:
+
+- "Data Analyst, Bangalore" is clear, so nothing is asked:
+  [brief](samples/data-analyst-bangalore-india.md), [JSON](samples/data-analyst-bangalore-india.json)
+- "Engineer, Texas" is vague. The agent asks two questions, answered with "Software" and "Austin":
+  [brief](samples/software-engineer-austin-united-states.md),
+  [JSON](samples/software-engineer-austin-united-states.json)
+
+`talent-scout --audit` passes on both.
+
 ## Where things are
 
 | | |
@@ -79,6 +91,10 @@ Design decisions are in [docs/WRITEUP.md](docs/WRITEUP.md).
   only the ads that name a skill, which can be few, and their confidence is lowered.
 - Few ads state pay in some countries. In India it was 6 of 52 for a Data Analyst in
   Bangalore, so that band is a hint.
+- A salary that only appears in an ad's text is missed. The text is used to find the period of a
+  salary Adzuna gives, not to find new ones.
+- A skill counts if the ad names it, even when it describes the employer. "AWS" in an ad from
+  Amazon's AWS division is an example.
 - An ad is on topic if its title has every word of the searched title. "Registered Nurse"
   therefore also counts "Registered Veterinary Nurse", which was 9 of 50 ads in one run.
 - Pay without a stated period is judged by its size. The limits are per currency and can be
