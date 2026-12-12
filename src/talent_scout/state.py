@@ -49,6 +49,34 @@ class Posting(TypedDict):
     currency: str
 
 
+Period = Literal["hour", "day", "week", "month", "year"]
+
+
+class Pay(TypedDict):
+    """What an ad says about pay, how we read it, and the yearly figure that gives."""
+
+    status: Literal["usable", "missing", "predicted", "implausible"]
+    low: float | None
+    high: float | None
+    currency: str
+    period: Period | None
+    read_from: Literal["text", "size"] | None
+    annual: int | None  # in the brief's currency
+
+
+class PaySummary(TypedDict):
+    median: float | None
+    p25: float | None
+    p75: float | None
+    usable: int
+    missing: int
+    predicted: int  # guessed by the job board, so left out
+    implausible: int
+
+
+Level = Literal["entry", "mid", "senior", "lead", "unstated"]
+
+
 class Search(TypedDict):
     """One `search_jobs` call: what we asked for and what came back."""
 
