@@ -1,10 +1,22 @@
 # Talent Market Scout
 
 A LangGraph agent that turns a hiring request such as "Data Analyst, Bangalore" into a
-short market brief: how many jobs are open, what they pay, which skills employers ask
-for and how hard the role will be to fill.
+short market brief: how many jobs are open, what they pay, which skills employers ask for
+and how hard the role will be to fill. It asks before it searches when the request is vague.
 
-Work in progress.
+The model reads and writes. Code counts. Every figure is computed in Python from individual
+job ads, and a sentence by the model that contains any other number is thrown away.
+
+```mermaid
+flowchart LR
+  S([request]) --> intake
+  intake -- vague --> clarify[clarify: pause] --> intake
+  intake -- clear --> currency --> plan
+  plan -. if asked for .-> review[review: pause] --> fetch
+  plan --> fetch
+  fetch -- under 30 ads, max 2 times --> broaden --> fetch
+  fetch -- batches of 50, in parallel --> analyse --> aggregate --> write --> B([brief])
+```
 
 ## Setup
 
@@ -13,10 +25,13 @@ Requires Python 3.11 or newer.
 ```bash
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -e ".[anthropic,dev]"
+pip install -e ".[anthropic,dev]"  # or google / openai
 cp .env.example .env               # then add your keys
 pytest
 ```
+
+You need one LLM key and a free [Adzuna](https://developer.adzuna.com) key. Without the
+Adzuna key the agent runs on made-up postings and says so at the top of the brief.
 
 ## Run
 
@@ -30,6 +45,9 @@ talent-scout "Data Analyst, Bangalore" --out runs            # saves the brief a
 talent-scout --audit runs/data-analyst-bangalore-india.json  # recounts its figures from the ads
 ```
 
+Press Ctrl+C at a question to leave the run paused. It prints the command to resume it.
+Paused runs and preferences are kept in `.talent-scout/` in the current folder.
+
 Or in the browser, with both pauses and live progress:
 
 ```bash
@@ -37,7 +55,38 @@ pip install -e ".[ui]"
 uvicorn --factory talent_scout.ui.app:from_settings
 ```
 
-Press Ctrl+C at a question to leave the run paused. It prints the command to resume it.
-Paused runs and preferences are kept in `.talent-scout/` in the current folder.
+`python -m evals.ask_or_skip` measures how well your model decides when to ask, on 36
+labelled requests. 12 of them share no words with the examples in the prompt.
 
-Without Adzuna keys it runs on made-up postings and says so.
+## Where things are
+
+| | |
+|---|---|
+| `graph.py` | nodes, edges and the three routing decisions |
+| `state.py` | every field the nodes share |
+| `nodes/` | one file per step |
+| `analysis/` | pay, skills, reposts, confidence, outlook, number check |
+| `tools/` | the Adzuna client and the `search_jobs` tool |
+| `audit.py` | the recount, written separately from `analysis/` |
+
+Design decisions are in [docs/WRITEUP.md](docs/WRITEUP.md).
+
+## Known limitations
+
+- Job ads show demand, not supply. The outlook says how much competition there is for
+  candidates, not how many candidates exist.
+- Adzuna cuts ad texts at 500 characters, often before the requirements. Skill shares cover
+  only the ads that name a skill, which can be few, and their confidence is lowered.
+- Few ads state pay in some countries. In India it was 6 of 52 for a Data Analyst in
+  Bangalore, so that band is a hint.
+- An ad is on topic if its title has every word of the searched title. "Registered Nurse"
+  therefore also counts "Registered Veterinary Nurse", which was 9 of 50 ads in one run.
+- Pay without a stated period is judged by its size. The limits are per currency and can be
+  wrong for unusual jobs, most of all in India, where high monthly and low yearly pay overlap.
+- How many pages each job title gets is the model's choice, so pay and skills over all ads
+  lean towards the titles it fetched more of. The figures per title do not.
+- The number check catches invented figures, not a wrong conclusion drawn from right ones.
+- Free model plans have low limits per minute. If the model cannot read a batch of ads,
+  plain rules read them and the brief says how many.
+- Exchange rates are fixed, with their date in the run notes.
+- Adzuna's free plan is meant for evaluation and research. Commercial use needs a licence.
