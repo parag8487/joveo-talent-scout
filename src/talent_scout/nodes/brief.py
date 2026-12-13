@@ -37,6 +37,7 @@ def brief(state: ScoutState, deps: Deps) -> dict:
         place=place,
         currency=currency,
         broadened=_was_broadened(state),
+        window_days=state["plan"]["window_days"],
     )
     best = _best_title(metrics["titles"])
     draft, warnings = _write(facts, best["title"], place, state, deps)

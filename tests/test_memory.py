@@ -41,6 +41,25 @@ def test_local_forgets_the_chosen_currency(make_deps):
     assert (reset.state["currency"], later.state["currency"]) == ("INR", "INR")
 
 
+def test_a_currency_named_in_the_request_is_used_for_that_run_only(make_deps):
+    store = InMemoryStore()
+    in_dollars = make_deps(script(ParsedRequest=[parsed(currency="usd")]))
+
+    asked = start_run(build_graph(in_dollars, store=store), "Data Analyst, Bangalore, in USD")
+    later = start_run(build_graph(make_deps(script()), store=store), "Data Analyst, Bangalore")
+
+    assert (asked.state["currency"], later.state["currency"]) == ("USD", "INR")
+
+
+def test_a_currency_without_a_rate_is_reported_and_not_ignored(make_deps):
+    deps = make_deps(script(ParsedRequest=[parsed(currency="JPY")]))
+
+    state = start_run(build_graph(deps), "Data Analyst, Bangalore, in yen").state
+
+    assert state["currency"] == "INR"
+    assert any("JPY" in note for note in state["assumptions"])
+
+
 def test_an_unknown_currency_is_refused_before_the_run(make_deps):
     with pytest.raises(ValueError, match="XYZ"):
         start_run(build_graph(make_deps(script())), "Data Analyst", currency="XYZ")

@@ -22,6 +22,7 @@ def parsed(**changes) -> dict:
         "location_question": None,
         "country_code": "in",
         "seniority": None,
+        "currency": None,
         "work_mode": "any",
         "assumptions": [],
     } | changes

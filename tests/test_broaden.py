@@ -67,7 +67,7 @@ def test_a_rare_role_is_broadened_twice_and_the_brief_is_told(make_deps):
 
     assert state["fetch_attempts"] == 3
     assert state["ads_as_asked"] <= 6
-    assert len([a for a in state["assumptions"] if a.startswith("Only ")]) == 2
+    assert len([a for a in state["assumptions"] if " relevant ads so far" in a]) == 2
     assert state["rows"]
 
 

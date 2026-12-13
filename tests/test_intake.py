@@ -87,6 +87,29 @@ def test_a_gap_left_at_the_end_is_filled_and_noted(read):
     assert any("United States" in note for note in result["assumptions"])
 
 
+@pytest.mark.parametrize(
+    ("role", "seniority", "searched"),
+    [
+        ("Data Analyst", "Senior", "Senior Data Analyst"),
+        ("Data Analyst", "sr. level", "Senior Data Analyst"),
+        ("Senior Data Analyst", "senior", "Senior Data Analyst"),
+        ("Sr Data Analyst", "senior", "Sr Data Analyst"),
+    ],
+)
+def test_a_level_that_job_titles_use_becomes_part_of_the_title(read, role, seniority, searched):
+    result = read(parsed(role=role, seniority=seniority))
+
+    assert result["request"]["role"] == searched
+    assert result["assumptions"] == []
+
+
+def test_a_level_that_job_titles_do_not_use_is_noted(read):
+    result = read(parsed(seniority="mid-level"))
+
+    assert result["request"]["role"] == "Data Analyst"
+    assert any("mid-level" in note for note in result["assumptions"])
+
+
 def test_the_model_sees_earlier_answers(make_deps):
     deps = make_deps({"ParsedRequest": [parsed()]})
     qa = [{"question": "Which field?", "answer": "Software"}]

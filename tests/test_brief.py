@@ -111,9 +111,9 @@ def test_the_title_is_chosen_by_the_market_not_by_our_sample(run):
             result.total = 900 if query.title == "Data Analyst" else 100
             return result
 
-    # The model fetches twice as many pages for the rarer title.
+    # The model fetches more pages for the rarer title than for the common one.
     pages = [{"name": "search_jobs", "args": {"title": "Data Analyst", "pages": 1}},
-             {"name": "search_jobs", "args": {"title": "BI Analyst", "pages": 2}}]  # fmt: skip
+             {"name": "search_jobs", "args": {"title": "BI Analyst", "pages": 5}}]  # fmt: skip
     state = run(jobs=DataAnalystIsCommoner(), tools=[pages])
 
     assert state["metrics"]["titles"][0]["ads"] < state["metrics"]["titles"][1]["ads"]
@@ -145,10 +145,11 @@ def test_low_disclosure_lowers_the_confidence_of_pay():
         "pay": {"median": 900_000, "p25": 700_000, "p75": 1_200_000, "usable": 20, "offers": 20},
         "skills": [], "levels": {}, "senior_share": 0,
         "titles": [{"title": "X", "matches": 150}],
+        "recency": {"as_of": "2026-12-13", "dated": 0, "last_7_days": 0, "median_days": None},
         "employers": {"named": 0, "ads_without_name": 150, "top": [], "top5_share": 0},
     }  # fmt: skip
     facts = build_facts(metrics, rows=[], place="Y", currency="INR",
-                        broadened=False)  # fmt: skip
+                        broadened=False, window_days=30)  # fmt: skip
 
     (pay,) = [f for f in facts if f["id"] == "pay"]
     assert pay["ads"] == 20
@@ -164,8 +165,11 @@ def facts_for(**changes):
         "skills": [], "levels": {}, "senior_share": 0,
         "titles": [{"title": "X", "matches": 64}],
         "employers": {"named": 0, "ads_without_name": 64, "top": [], "top5_share": 0},
+        "recency": {"as_of": "2026-12-13", "dated": 0, "last_7_days": 0, "median_days": None},
     } | changes  # fmt: skip
-    facts = build_facts(metrics, rows=[], place="Y", currency="INR", broadened=False)
+    facts = build_facts(
+        metrics, rows=[], place="Y", currency="INR", broadened=False, window_days=30
+    )
     return {fact["id"]: fact for fact in facts}
 
 
@@ -179,6 +183,34 @@ def test_a_skill_in_two_ads_is_not_a_finding():
 
     assert "SQL (43%)" in fact["text"] and "Planview" not in fact["text"]
     assert (fact["ads"], fact["confidence"]) == (14, "Low")
+
+
+def test_the_brief_says_how_recent_the_ads_are():
+    recency = {"as_of": "2026-12-13", "dated": 50, "last_7_days": 20, "median_days": 11}
+
+    fact = facts_for(recency=recency)["recency"]
+
+    assert "20 of 50 ads (40%) were posted in the last 7 days" in fact["text"]
+    assert "11 days old" in fact["text"] and "30 days" in fact["text"]
+    assert fact["ads"] == 50
+
+
+def test_the_largest_employers_are_named_with_their_ads():
+    top = [{"name": "Acme", "ads": 9}, {"name": "Globex", "ads": 4}, {"name": "Hooli", "ads": 1}]
+    employers = {"named": 3, "ads_without_name": 0, "top": top, "top5_share": 1.0}
+
+    text = facts_for(employers=employers)["employers"]["text"]
+
+    assert "Acme (9), Globex (4)" in text and "Hooli" not in text
+
+
+def test_employers_with_one_ad_each_are_not_ranked():
+    top = [{"name": "Acme", "ads": 1}, {"name": "Globex", "ads": 1}]
+    employers = {"named": 2, "ads_without_name": 62, "top": top, "top5_share": 1.0}
+
+    text = facts_for(employers=employers)["employers"]["text"]
+
+    assert text == "None of the 2 named employers has more than one ad."
 
 
 def test_ads_that_do_not_state_a_level_are_counted_as_such():

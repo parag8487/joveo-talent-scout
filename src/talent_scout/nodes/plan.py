@@ -33,6 +33,11 @@ def plan(state: ScoutState, deps: Deps) -> dict:
         warnings.append(rationale)
 
     is_remote = "remote" in (request["location_scope"], request["work_mode"])
+    if is_remote:
+        assumptions.append(
+            "Remote jobs were found by the word remote in the ad, so ads that say it another way "
+            "are missing."
+        )
     if request["work_mode"] in ("hybrid", "onsite"):
         assumptions.append(
             f"Job ads cannot be filtered for {request['work_mode']} work, so all are included."

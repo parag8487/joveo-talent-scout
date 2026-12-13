@@ -42,7 +42,10 @@ def test_only_a_city_gets_a_radius(make_plan):
 def test_remote_work_is_searched_for_by_keyword(make_plan):
     assert make_plan()["plan"]["keywords"] == ""
     assert make_plan(location="", location_scope="remote")["plan"]["keywords"] == "remote"
-    assert make_plan(work_mode="remote")["plan"]["keywords"] == "remote"
+    remote = make_plan(work_mode="remote")
+
+    assert remote["plan"]["keywords"] == "remote"
+    assert any("word remote" in note for note in remote["assumptions"])
 
 
 def test_a_work_mode_we_cannot_filter_on_is_noted(make_plan):

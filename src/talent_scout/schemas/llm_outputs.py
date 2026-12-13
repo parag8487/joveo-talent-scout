@@ -42,6 +42,10 @@ class ParsedRequest(BaseModel):
     work_mode: Literal["remote", "hybrid", "onsite", "any"] = Field(
         description="'any' unless the request states one."
     )
+    currency: str | None = Field(
+        description="Three-letter code of the currency to report pay in, such as 'USD', only if "
+        "the request or an answer asks for one. Otherwise null."
+    )
     assumptions: list[str] = Field(
         description="Anything you filled in that the request and the answers do not say."
     )
@@ -50,6 +54,11 @@ class ParsedRequest(BaseModel):
     @classmethod
     def _lower_case(cls, value: str | None) -> str | None:
         return value.strip().lower() or None if value else None
+
+    @field_validator("currency")
+    @classmethod
+    def _upper_case(cls, value: str | None) -> str | None:
+        return value.strip().upper() or None if value else None
 
     @property
     def has_place(self) -> bool:

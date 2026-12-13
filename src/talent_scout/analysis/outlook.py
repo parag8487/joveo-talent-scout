@@ -20,6 +20,12 @@ def decide_outlook(
             return Outlook(
                 label="Unknown", reason="The job search failed, so there is too little to judge by."
             )
+        if not ads_as_asked:
+            return Outlook(
+                label="Hard to fill",
+                reason="No ads match the request as asked, so either employers here rarely hire "
+                "for this or they use another title.",
+            )
         return Outlook(
             label="Hard to fill",
             reason=f"Only {ads_as_asked} relevant ads match the request as asked, which points to "

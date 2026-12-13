@@ -23,5 +23,6 @@ def broaden(state: ScoutState) -> dict:
         plan["window_days"] = 90
         change = "searched for ads up to 90 days old"
 
-    note = f"Only {state['counts']['analysed']} relevant ads so far, so {change}."
+    found = state["counts"]["analysed"]
+    note = f"{f'Only {found}' if found else 'No'} relevant ads so far, so {change}."
     return {"plan": plan, "trace": [note], "assumptions": [note]}

@@ -62,6 +62,14 @@ def change_offers(brief):
     brief["metrics"]["pay"]["offers"] += 1
 
 
+def change_recency(brief):
+    brief["metrics"]["recency"]["last_7_days"] += 1
+
+
+def change_top_employer(brief):
+    brief["metrics"]["employers"]["top"][0]["ads"] += 1
+
+
 def change_median(brief):
     brief["metrics"]["pay"]["median"] += 1000
 
@@ -104,9 +112,9 @@ def double_every_yearly_pay(brief):
 
 @pytest.mark.parametrize(
     "tamper",
-    [change_median, change_offers, change_skill, change_ads_with_skills, drop_posting,
-     change_band, change_counts, change_evidence, change_yearly_pay,
-     double_every_yearly_pay],
+    [change_recency, change_top_employer, change_median, change_offers,
+     change_skill, change_ads_with_skills, drop_posting, change_band,
+     change_counts, change_evidence, change_yearly_pay, double_every_yearly_pay],
 )  # fmt: skip
 def test_any_changed_figure_is_found(brief, tamper):
     tamper(brief)

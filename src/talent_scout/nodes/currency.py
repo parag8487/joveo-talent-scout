@@ -1,7 +1,8 @@
-"""Currency: report pay in the one asked for now, the one remembered, or the local one."""
+"""Currency: the one set for this run, else named in the request, remembered, or local."""
 
 from langgraph.store.base import BaseStore
 
+from talent_scout.analysis.currency import PER_USD
 from talent_scout.config import COUNTRIES
 from talent_scout.state import ScoutState
 
@@ -21,6 +22,13 @@ def choose_currency(state: ScoutState, *, store: BaseStore) -> dict:
         store.put(PREFERENCES, "currency", {"code": chosen})
         note = f"Pay is reported in {chosen}, as asked. This is remembered for later runs."
         return {"trace": [note]}
+
+    # Wanting dollars for one request is not a preference, so this is not stored.
+    if named := state["request"]["currency"]:
+        if named in PER_USD:
+            return {"currency": named, "trace": [f"Pay is reported in {named}, as requested."]}
+        note = f"There is no exchange rate for {named} here, so pay is in {local}."
+        return {"currency": local, "trace": [note], "assumptions": [note]}
 
     remembered = store.get(PREFERENCES, "currency")
     if remembered is None or remembered.value["code"] == local:

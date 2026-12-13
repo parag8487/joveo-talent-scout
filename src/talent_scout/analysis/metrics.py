@@ -2,21 +2,26 @@
 
 import re
 from collections import Counter, defaultdict
+from datetime import date
+from statistics import median_low
 
 from talent_scout.analysis.postings import title_matches
 from talent_scout.analysis.salary import summarise_pay
-from talent_scout.state import Employers, Metrics, PaySummary, Row, SkillCount, TitleStats
+from talent_scout.state import Employers, Metrics, PaySummary, Recency, Row, SkillCount, TitleStats
 
 _LEGAL_FORMS = re.compile(
     r"\b(private|pvt|limited|ltd|llp|llc|inc|incorporated|corp|corporation|plc|gmbh|co)\b"
 )
 
 
-def compute_metrics(rows: list[Row], matches: dict[str, int]) -> Metrics:
+def compute_metrics(
+    rows: list[Row], matches: dict[str, int], *, today: date | None = None
+) -> Metrics:
     """`matches` holds the titles of the request and how many open ads each one has."""
     senior = sum(row["level"] in ("senior", "lead") for row in rows)
     return Metrics(
         ads=len(rows),
+        recency=count_recency(rows, today or date.today()),
         pay=count_pay(rows),
         ads_with_skills=sum(bool(row["skills"]) for row in rows),
         skills=count_skills(rows),
@@ -24,6 +29,16 @@ def compute_metrics(rows: list[Row], matches: dict[str, int]) -> Metrics:
         senior_share=_share(senior, len(rows)),
         employers=count_employers(rows),
         titles=_per_title(rows, matches),
+    )
+
+
+def count_recency(rows: list[Row], today: date) -> Recency:
+    ages = [(today - date.fromisoformat(row["created"])).days for row in rows if row["created"]]
+    return Recency(
+        as_of=today.isoformat(),
+        dated=len(ages),
+        last_7_days=sum(age <= 7 for age in ages),
+        median_days=median_low(ages) if ages else None,
     )
 
 

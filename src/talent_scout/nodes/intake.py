@@ -4,12 +4,16 @@ import re
 
 from langchain_core.messages import HumanMessage, SystemMessage
 
+from talent_scout.analysis.postings import title_matches
 from talent_scout.config import COUNTRIES, Settings
 from talent_scout.deps import Deps
 from talent_scout.llm import StructuredOutputError, structured_call
 from talent_scout.prompts import intake as prompts
 from talent_scout.schemas.llm_outputs import ParsedRequest
 from talent_scout.state import HiringRequest, QAPair, ScoutState
+
+# Levels that employers put in job titles, so that a search by title can find them.
+TITLE_LEVELS = ("junior", "senior", "lead", "principal", "staff")
 
 
 def intake(state: ScoutState, deps: Deps) -> dict:
@@ -86,16 +90,32 @@ def settle(parsed: ParsedRequest, raw: str, settings: Settings) -> tuple[HiringR
         assumptions.append("No place to go on, so searched the whole country.")
 
     scope = parsed.location_scope if parsed.has_place else "country"
+    role, level_note = _with_level(parsed.role or raw, parsed.seniority)
+    assumptions += level_note
     request = HiringRequest(
-        role=parsed.role or raw,
+        role=role,
         # "India" is not a place inside India, so a country-wide search passes none.
         location=parsed.location if scope in ("city", "region") else "",
         location_scope=scope,
         country=country,
         seniority=parsed.seniority,
         work_mode=parsed.work_mode,
+        currency=parsed.currency,
     )
     return request, assumptions
+
+
+def _with_level(role: str, seniority: str | None) -> tuple[str, list[str]]:
+    """The title to search for a stated level, or a note if titles do not show that level.
+
+    The model often splits "Senior Data Analyst" in two. Searching only for the second half
+    would report the pay of all levels as if it were for seniors.
+    """
+    if not seniority or title_matches(seniority, role):
+        return role, []
+    if level := next((x for x in TITLE_LEVELS if title_matches(x, seniority)), None):
+        return (role if title_matches(level, role) else f"{level.capitalize()} {role}"), []
+    return role, [f"Job titles seldom say '{seniority}', so ads of every level are included."]
 
 
 def _country_list() -> str:
@@ -129,5 +149,6 @@ def split_at_comma(raw: str, qa: list[QAPair]) -> ParsedRequest:
         country_code=country,
         seniority=None,
         work_mode="any",
+        currency=None,
         assumptions=[f"Took '{role}' as the role and '{place}' as the place."],
     )

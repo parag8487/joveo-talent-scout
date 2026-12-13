@@ -15,6 +15,7 @@ def build_facts(
     place: str,
     currency: str,
     broadened: bool,
+    window_days: int,
 ) -> list[Fact]:
     ads = metrics["ads"]
     if not ads:
@@ -31,11 +32,23 @@ def build_facts(
             wider,
         )
     ]
+    recency = metrics["recency"]
+    if recency["dated"]:
+        share = recency["last_7_days"] / recency["dated"]
+        text = (
+            f"{recency['last_7_days']} of {recency['dated']} ads ({share:.0%}) were posted in the "
+            f"last 7 days, and the typical ad is {recency['median_days']} days old. The search "
+            f"covered the last {window_days} days."
+        )
+        facts.append(_fact("recency", text, recency["dated"], wider))
+
     if employers["top"]:
-        top = employers["top"][0]
         named_ads = ads - employers["ads_without_name"]
-        text = f"{top['name']} has the most ads, with {top['ads']} of {named_ads}."
-        if employers["named"] > 5:
+        several = [f"{top['name']} ({top['ads']})" for top in employers["top"] if top["ads"] > 1]
+        text = f"None of the {employers['named']} named employers has more than one ad."
+        if several:
+            text = f"Employers with the most of the {named_ads} ads: {', '.join(several)}."
+        if several and employers["named"] > 5:
             text += f" The five largest employers have {employers['top5_share']:.0%} of them."
         facts.append(_fact("employers", text, named_ads, wider))
 

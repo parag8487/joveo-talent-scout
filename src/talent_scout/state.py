@@ -17,6 +17,7 @@ class HiringRequest(TypedDict):
     country: str  # Adzuna country code, such as "in" or "us"
     seniority: str | None
     work_mode: Literal["remote", "hybrid", "onsite", "any"]
+    currency: str | None  # only if the request names one to report pay in
 
 
 class QAPair(TypedDict):
@@ -135,8 +136,16 @@ class TitleStats(TypedDict):
     skills: list[SkillCount]
 
 
+class Recency(TypedDict):
+    as_of: str  # the day of the run, so the ages can be recounted later
+    dated: int
+    last_7_days: int
+    median_days: int | None
+
+
 class Metrics(TypedDict):
     ads: int
+    recency: Recency
     pay: PaySummary
     ads_with_skills: int
     skills: list[SkillCount]

@@ -19,8 +19,12 @@ A question must be answerable in a few words and name the likely options, for ex
 "Software, civil or mechanical engineering?".
 
 Earlier questions and answers are included if there are any. Use them. When an answer is
-vague ("not sure", "anything"), take the most common reading, note it in `assumptions`
-and treat the point as settled.
+vague ("not sure", "anything"), treat the point as settled and note in `assumptions` what
+you took: for the role its most common reading, for the place the one in the request.
+
+An answer can narrow the place but never widen it. If the request says "Texas" and the
+answer is "the whole state", "anything" or not a place at all, then `location` is "Texas"
+with the scope "region". It is not the whole country, and not a city nobody named.
 
 Job ads are available for these countries only: {countries}.
 """

@@ -7,8 +7,12 @@ repeated here and look like a confirmation.
 import json
 import re
 from collections import Counter
+from datetime import date, timedelta
 from pathlib import Path
 
+LEGAL_FORMS = set(
+    "private pvt limited ltd llp llc inc incorporated corp corporation plc gmbh co".split()
+)
 HOURS_AND_SO_ON = {"hour": 2080, "day": 260, "week": 52, "month": 12, "year": 1}
 
 Check = tuple[bool, str]
@@ -34,6 +38,16 @@ def audit(brief: dict) -> list[Check]:
     same("ads analysed", metrics["ads"], len(ads))
     same("ads in the run notes", counts["analysed"], len(ads))
     same("rows fetched", counts["fetched"], sum(n for k, n in counts.items() if k != "fetched"))
+
+    recency = metrics["recency"]
+    week_ago = (date.fromisoformat(recency["as_of"]) - timedelta(days=7)).isoformat()
+    same(
+        "ads of the last 7 days", recency["last_7_days"], sum(a["created"] >= week_ago for a in ads)
+    )
+    sizes = Counter(name for ad in ads if (name := _employer(ad["company"])))
+    stated = [employer["ads"] for employer in metrics["employers"]["top"]]
+    largest = [n for _, n in sizes.most_common(5)]
+    checks.append((stated == largest, f"largest employers: brief {stated}, recount {largest}"))
 
     paid = [ad for ad in ads if ad["pay"]["annual"] is not None]
     same("ads with usable pay", metrics["pay"]["usable"], len(paid))
@@ -94,6 +108,10 @@ def _wrong_yearly_pay(ads: list[dict], currency: str) -> list[str]:
 
 def _implied_rate(pay: dict) -> float:
     return pay["annual"] / ((pay["low"] + pay["high"]) / 2 * HOURS_AND_SO_ON[pay["period"]])
+
+
+def _employer(name: str) -> str:
+    return " ".join(w for w in re.findall(r"\w+", name.lower()) if w not in LEGAL_FORMS)
 
 
 def _quantile(ordered: list[float], share: float) -> float:

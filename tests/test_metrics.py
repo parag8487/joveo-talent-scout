@@ -1,3 +1,5 @@
+from datetime import date
+
 import pytest
 
 from talent_scout.analysis.confidence import rate
@@ -5,7 +7,15 @@ from talent_scout.analysis.metrics import compute_metrics, employer_key
 from talent_scout.analysis.outlook import decide_outlook
 
 
-def row(n, title="Data Analyst", company=None, skills=("SQL",), level="unstated", annual=None):
+def row(
+    n,
+    title="Data Analyst",
+    company=None,
+    skills=("SQL",),
+    level="unstated",
+    annual=None,
+    created="2026-12-01",
+):
     status = "missing" if annual is None else "usable"
     return {
         "id": str(n),
@@ -13,6 +23,7 @@ def row(n, title="Data Analyst", company=None, skills=("SQL",), level="unstated"
         "company": f"Company {n}" if company is None else company,
         "skills": list(skills),
         "level": level,
+        "created": created,
         "read_by": "model",
         "cut_off": False,
         "pay": {"status": status, "annual": annual, "currency": "INR"},
@@ -44,6 +55,15 @@ def test_one_employer_under_two_legal_names_counts_once():
 
     assert employers["named"] == 2
     assert employers["top"][0] == {"name": "Acme Ltd", "ads": 2}
+
+
+def test_recency_counts_the_ads_that_have_a_date():
+    days = ("2026-12-13", "2026-12-06", "2026-12-05", "2026-11-20", "")
+    rows = [row(n, created=day) for n, day in enumerate(days)]
+
+    recency = compute_metrics(rows, TITLES, today=date(2026, 12, 13))["recency"]
+
+    assert recency == {"as_of": "2026-12-13", "dated": 4, "last_7_days": 2, "median_days": 7}
 
 
 def test_ads_without_a_company_are_not_one_big_employer():
@@ -114,6 +134,12 @@ def test_outlook_rule(ads_as_asked, matches, senior_share, label):
 
     assert outlook["label"] == label
     assert outlook["reason"].count(".") == 1
+
+
+def test_no_ads_at_all_is_not_called_a_small_market():
+    reason = decide_outlook(0, 0, 0.0, api_failed=False)["reason"]
+
+    assert "another title" in reason and "specialised" not in reason
 
 
 def test_no_outlook_from_an_outage():
