@@ -4,6 +4,9 @@ A LangGraph agent that turns a hiring request such as "Data Analyst, Bangalore" 
 short market brief: how many jobs are open, what they pay, which skills employers ask for
 and how hard the role will be to fill. It asks before it searches when the request is vague.
 
+**Try it:** https://talent-market-scout-3sdy.onrender.com (allow a minute for it to wake up; five runs an hour
+for all visitors together)
+
 The model reads and writes. Code counts. Every figure is computed in Python from individual
 job ads, and a sentence by the model that contains any other number is thrown away.
 
