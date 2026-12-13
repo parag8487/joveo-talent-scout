@@ -39,6 +39,7 @@ Adzuna key the agent runs on made-up postings and says so at the top of the brie
 talent-scout "Data Analyst, Bangalore"
 talent-scout "Engineer, Texas"                               # asks before it searches
 talent-scout "Engineer, Texas" --answers "Software" "Austin"
+talent-scout "Senior Data Analyst, remote in India, pay in USD"
 talent-scout "Data Analyst, Bangalore" --review              # shows the plan for you to edit
 talent-scout "Data Analyst, Bangalore" --currency USD        # remembered, until --currency local
 talent-scout "Data Analyst, Bangalore" --out runs            # saves the brief as JSON and Markdown
@@ -89,18 +90,21 @@ Design decisions are in [docs/WRITEUP.md](docs/WRITEUP.md).
   candidates, not how many candidates exist.
 - Adzuna cuts ad texts at 500 characters, often before the requirements. Skill shares cover
   only the ads that name a skill, which can be few, and their confidence is lowered.
-- Few ads state pay in some countries. In India it was 6 of 52 for a Data Analyst in
-  Bangalore, so that band is a hint.
+- Few ads state pay in some countries. In the Bangalore sample it is 5 of 66, so that band is
+  a hint.
 - A salary that only appears in an ad's text is missed. The text is used to find the period of a
   salary Adzuna gives, not to find new ones.
-- A skill counts if the ad names it, even when it describes the employer. "AWS" in an ad from
-  Amazon's AWS division is an example.
+- The model is told to skip names that only describe the employer, such as "AWS" in an ad from
+  Amazon Web Services. It does not always do so, and its reading varies a little between runs.
+- An employer that posts under two names, such as Amazon and one of its teams, counts as two.
 - An ad is on topic if its title has every word of the searched title. "Registered Nurse"
   therefore also counts "Registered Veterinary Nurse", which was 9 of 50 ads in one run.
 - Pay without a stated period is judged by its size. The limits are per currency and can be
   wrong for unusual jobs, most of all in India, where high monthly and low yearly pay overlap.
-- How many pages each job title gets is the model's choice, so pay and skills over all ads
+- How many pages the other titles get is the model's choice, so pay and skills over all ads
   lean towards the titles it fetched more of. The figures per title do not.
+- The outlook changes at fixed limits, so a market close to one can go either way.
+- Remote jobs are found by the word "remote", and hybrid or on-site cannot be filtered.
 - The number check catches invented figures, not a wrong conclusion drawn from right ones.
 - Free model plans have low limits per minute. If the model cannot read a batch of ads,
   plain rules read them and the brief says how many.

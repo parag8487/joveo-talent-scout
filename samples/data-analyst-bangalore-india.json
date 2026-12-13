@@ -4,32 +4,40 @@
   "place": "Bangalore, India",
   "currency": "INR",
   "generated_on": "2026-12-13",
-  "summary": "There are 65 open ads for Data Analysts in Bangalore, India, and the hiring outlook is favourable due to moderate competition and lower senior demand. 65 open ads match \"Data Analyst\" (Bangalore, India). 68 relevant ads were analysed, from 58 named employers.",
+  "summary": "The hiring outlook is favourable with 63 open ads and moderate competition, and only 33% of the ads ask for senior or lead level. Expect to compete with employers like Eurofins GSC IT DC and TE Connectivity which lead in job postings.",
   "caveats": [
     "Job ads show what employers ask for, not how many candidates there are."
   ],
   "insights": [
     {
       "topic": "demand",
-      "text": "Expect to compete with 65 open ads matching this role.",
-      "evidence": "65 open ads match \"Data Analyst\" (Bangalore, India). 68 relevant ads were analysed, from 58 named employers.",
-      "ads": 68,
+      "text": "Expect active competition from 56 named employers offering 63 open ads.",
+      "evidence": "63 open ads match \"Data Analyst\" (Bangalore, India). 66 relevant ads were analysed, from 56 named employers.",
+      "ads": 66,
+      "confidence": "Medium",
+      "doubts": []
+    },
+    {
+      "topic": "recency",
+      "text": "Plan for a quick hiring process as 25 of 66 ads were posted in the last 7 days and the typical ad is 9 days old.",
+      "evidence": "25 of 66 ads (38%) were posted in the last 7 days, and the typical ad is 9 days old. The search covered the last 30 days.",
+      "ads": 66,
       "confidence": "Medium",
       "doubts": []
     },
     {
       "topic": "employers",
-      "text": "Expect Eurofins GSC IT DC to lead hiring with 3 of 68 ads.",
-      "evidence": "Eurofins GSC IT DC has the most ads, with 3 of 68. The five largest employers have 18% of them.",
-      "ads": 68,
+      "text": "Be aware that the five largest employers hold 18% of the relevant ads.",
+      "evidence": "Employers with the most of the 66 ads: Eurofins GSC IT DC (3), TE Connectivity (3), BlackRock (2), Cisco (2), Euromonitor (2). The five largest employers have 18% of them.",
+      "ads": 66,
       "confidence": "Medium",
       "doubts": []
     },
     {
       "topic": "pay",
-      "text": "Prepare for a median pay of INR 1,450,000 a year if you state salary, since only 6 of 68 ads provide usable pay.",
-      "evidence": "6 of 68 ads (9%) state usable pay; most do not. They hold 5 different salaries, as repeats by one employer count once. The median is INR 1,450,000 a year, and the middle half is between INR 1,100,000 and INR 1,600,000.",
-      "ads": 6,
+      "text": "Offer competitive compensation around the median of INR 1,450,000 a year if you choose to disclose pay, knowing that most ads do not state usable pay.",
+      "evidence": "5 of 66 ads (8%) state usable pay; most do not. The median is INR 1,450,000 a year, and the middle half is between INR 1,100,000 and INR 1,600,000.",
+      "ads": 5,
       "confidence": "Low",
       "doubts": [
         "few ads state pay, and those may not be typical"
@@ -37,9 +45,9 @@
     },
     {
       "topic": "skills",
-      "text": "Look for SQL in 46% of the 13 ads that name a skill, and Python in 23%.",
-      "evidence": "13 of 68 ads name a skill in the text we can see. Of those: SQL (46%), Python (23%).",
-      "ads": 13,
+      "text": "Screen candidates for SQL and Python since they appear in the visible skill text.",
+      "evidence": "12 of 66 ads name a skill in the text we can see. Of those: SQL (50%), Python (25%).",
+      "ads": 12,
       "confidence": "Low",
       "doubts": [
         "most ad texts are cut off before all skills are named"
@@ -47,24 +55,24 @@
     },
     {
       "topic": "seniority",
-      "text": "Plan for 37% of ads asking for senior or lead level and 4% for mid level, while 59% do not say.",
-      "evidence": "37% of ads ask for senior or lead level, 4% for mid level and 0% for entry level. 59% do not say.",
-      "ads": 68,
+      "text": "Target senior talent for 33% of the roles and mid level for 6%, while preparing for many roles to omit seniority requirements.",
+      "evidence": "33% of ads ask for senior or lead level, 6% for mid level and 0% for entry level. 61% do not say.",
+      "ads": 66,
       "confidence": "Medium",
       "doubts": []
     },
     {
       "topic": "titles",
-      "text": "Use the main title since Data Analyst appears in 65 open ads.",
-      "evidence": "Open ads by words in the title: \"Data Analyst\" in 65, \"Data Analytics Specialist\" in 1, \"Business Intelligence Analyst\" in 3.",
-      "ads": 69,
+      "text": "Use the Data Analyst title since it covers 63 open ads compared to 3 for Business Intelligence Analyst.",
+      "evidence": "Open ads by words in the title: \"Data Analyst\" in 63, \"Business Intelligence Analyst\" in 3, \"Data Analytics Professional\" in 0, \"MI Analyst\" in 0.",
+      "ads": 66,
       "confidence": "Medium",
       "doubts": []
     }
   ],
   "recommendation": {
     "title": "Data Analyst",
-    "title_rationale": "65 open ads have these words in the title. Advertise as Data Analyst because it appears in 65 open ads.",
+    "title_rationale": "63 open ads have these words in the title. Advertise as Data Analyst because it appears in 63 open ads and captures the target market effectively.",
     "salary_band": {
       "currency": "INR",
       "low": 1100000,
@@ -80,7 +88,7 @@
   },
   "outlook": {
     "label": "Favourable",
-    "reason": "65 open ads is moderate competition, and only 37% of the ads ask for senior or lead level."
+    "reason": "63 open ads is moderate competition, and only 33% of the ads ask for senior or lead level."
   },
   "run_notes": {
     "questions": [],
@@ -92,19 +100,8 @@
         "radius_km": 30,
         "keywords": "",
         "window_days": 30,
-        "matches": 65,
-        "rows": 65,
-        "error": null
-      },
-      {
-        "title": "Data Analytics Specialist",
-        "country": "in",
-        "where": "Bangalore",
-        "radius_km": 30,
-        "keywords": "",
-        "window_days": 30,
-        "matches": 1,
-        "rows": 1,
+        "matches": 63,
+        "rows": 63,
         "error": null
       },
       {
@@ -117,178 +114,175 @@
         "matches": 3,
         "rows": 3,
         "error": null
+      },
+      {
+        "title": "Data Analytics Professional",
+        "country": "in",
+        "where": "Bangalore",
+        "radius_km": 30,
+        "keywords": "",
+        "window_days": 30,
+        "matches": 0,
+        "rows": 0,
+        "error": null
+      },
+      {
+        "title": "MI Analyst",
+        "country": "in",
+        "where": "Bangalore",
+        "radius_km": 30,
+        "keywords": "",
+        "window_days": 30,
+        "matches": 0,
+        "rows": 0,
+        "error": null
       }
     ],
     "counts": {
-      "fetched": 69,
+      "fetched": 66,
       "repeats": 0,
       "off_topic": 0,
-      "reposts": 1,
+      "reposts": 0,
       "over_cap": 0,
-      "analysed": 68
+      "analysed": 66
     },
     "assumptions": [],
-    "warnings": [
-      "1 sentence(s) by the model had a number or a share we did not compute, so they were dropped or replaced by the computed one."
-    ],
+    "warnings": [],
     "decisions": [
       "Read as Data Analyst, Bangalore (IN).",
-      "Searching for Data Analyst, Data Analytics Specialist, Business Intelligence Analyst. Data Analyst roles are frequently named Data Analytics Specialist or Business Intelligence Analyst, while Data Scientist and Business Analyst serve as useful broader or neighbouring titles.",
-      "'Data Analyst' in Bangalore (IN): 65 ads match, fetched 65.",
-      "'Data Analytics Specialist' in Bangalore (IN): 1 ads match, fetched 1.",
+      "Searching for Data Analyst, Business Intelligence Analyst, Data Analytics Professional, MI Analyst. Business Intelligence Analyst and MI Analyst are frequently used interchangeably with Data Analyst in India, while Data Scientist, Business Analyst, and Data Engineer serve as common adjacent roles.",
+      "'Data Analyst' in Bangalore (IN): 63 ads match, fetched 63.",
       "'Business Intelligence Analyst' in Bangalore (IN): 3 ads match, fetched 3.",
-      "68 relevant ads out of 69 fetched so far (0 returned twice, 0 off-topic, 1 reposts).",
-      "Read 68 ads. 6 of them give usable pay.",
-      "Outlook: Favourable. 65 open ads is moderate competition, and only 37% of the ads ask for senior or lead level."
+      "'Data Analytics Professional' in Bangalore (IN): 0 ads match, fetched 0.",
+      "'MI Analyst' in Bangalore (IN): 0 ads match, fetched 0.",
+      "66 relevant ads out of 66 fetched so far (0 returned twice, 0 off-topic, 0 reposts).",
+      "Read 66 ads. 5 of them give usable pay.",
+      "Outlook: Favourable. 63 open ads is moderate competition, and only 33% of the ads ask for senior or lead level."
     ],
     "data_source": "adzuna",
     "model": "google_genai:gemini-3.5-flash-lite",
     "exchange_rates": "ECB reference rates, 11 December 2026"
   },
   "metrics": {
-    "ads": 68,
+    "ads": 66,
+    "recency": {
+      "as_of": "2026-12-13",
+      "dated": 66,
+      "last_7_days": 25,
+      "median_days": 9
+    },
     "pay": {
       "median": 1450000.0,
       "p25": 1100000.0,
       "p75": 1600000.0,
-      "usable": 6,
+      "usable": 5,
       "offers": 5,
-      "missing": 62,
+      "missing": 61,
       "predicted": 0,
       "implausible": 0
     },
-    "ads_with_skills": 13,
+    "ads_with_skills": 12,
     "skills": [
       {
         "name": "SQL",
         "ads": 6,
-        "share": 0.4615
+        "share": 0.5
       },
       {
         "name": "Python",
         "ads": 3,
-        "share": 0.2308
+        "share": 0.25
       },
       {
         "name": "Apache Spark",
         "ads": 2,
-        "share": 0.1538
+        "share": 0.1667
       },
       {
         "name": "Power BI",
         "ads": 2,
-        "share": 0.1538
+        "share": 0.1667
       },
       {
         "name": "AWS",
         "ads": 1,
-        "share": 0.0769
+        "share": 0.0833
       },
       {
         "name": "Azure",
         "ads": 1,
-        "share": 0.0769
-      },
-      {
-        "name": "CRM",
-        "ads": 1,
-        "share": 0.0769
-      },
-      {
-        "name": "Data Profiling",
-        "ads": 1,
-        "share": 0.0769
+        "share": 0.0833
       },
       {
         "name": "Data visualization",
         "ads": 1,
-        "share": 0.0769
+        "share": 0.0833
       },
       {
         "name": "Databricks",
         "ads": 1,
-        "share": 0.0769
+        "share": 0.0833
       },
       {
         "name": "DAX",
         "ads": 1,
-        "share": 0.0769
+        "share": 0.0833
       },
       {
         "name": "ETL",
         "ads": 1,
-        "share": 0.0769
+        "share": 0.0833
       },
       {
-        "name": "GIS tools",
+        "name": "GIS",
         "ads": 1,
-        "share": 0.0769
-      },
-      {
-        "name": "Google Cloud",
-        "ads": 1,
-        "share": 0.0769
-      },
-      {
-        "name": "Lineage",
-        "ads": 1,
-        "share": 0.0769
+        "share": 0.0833
       },
       {
         "name": "PL/SQL",
         "ads": 1,
-        "share": 0.0769
+        "share": 0.0833
+      },
+      {
+        "name": "Planview",
+        "ads": 1,
+        "share": 0.0833
       },
       {
         "name": "Power Query",
         "ads": 1,
-        "share": 0.0769
+        "share": 0.0833
       },
       {
         "name": "Salesforce",
         "ads": 1,
-        "share": 0.0769
+        "share": 0.0833
       },
       {
         "name": "SAP",
         "ads": 1,
-        "share": 0.0769
+        "share": 0.0833
       },
       {
         "name": "SAS",
         "ads": 1,
-        "share": 0.0769
-      },
-      {
-        "name": "source to target mapping",
-        "ads": 1,
-        "share": 0.0769
-      },
-      {
-        "name": "UPI",
-        "ads": 1,
-        "share": 0.0769
-      },
-      {
-        "name": "validation",
-        "ads": 1,
-        "share": 0.0769
+        "share": 0.0833
       },
       {
         "name": "Workday",
         "ads": 1,
-        "share": 0.0769
+        "share": 0.0833
       }
     ],
     "levels": {
       "unstated": 40,
-      "senior": 21,
-      "mid": 3,
-      "lead": 4
+      "senior": 19,
+      "mid": 4,
+      "lead": 3
     },
-    "senior_share": 0.3676,
+    "senior_share": 0.3333,
     "employers": {
-      "named": 58,
+      "named": 56,
       "ads_without_name": 0,
       "top": [
         {
@@ -304,26 +298,26 @@
           "ads": 2
         },
         {
-          "name": "Euromonitor",
+          "name": "Cisco",
           "ads": 2
         },
         {
-          "name": "HyrHub",
+          "name": "Euromonitor",
           "ads": 2
         }
       ],
-      "top5_share": 0.1765
+      "top5_share": 0.1818
     },
     "titles": [
       {
         "title": "Data Analyst",
-        "matches": 65,
-        "ads": 64,
+        "matches": 63,
+        "ads": 63,
         "pay": {
           "median": 1450000.0,
           "p25": 1100000.0,
           "p75": 1600000.0,
-          "usable": 6,
+          "usable": 5,
           "offers": 5,
           "missing": 58,
           "predicted": 0,
@@ -361,16 +355,6 @@
             "share": 0.0833
           },
           {
-            "name": "CRM",
-            "ads": 1,
-            "share": 0.0833
-          },
-          {
-            "name": "Data Profiling",
-            "ads": 1,
-            "share": 0.0833
-          },
-          {
             "name": "Data visualization",
             "ads": 1,
             "share": 0.0833
@@ -391,17 +375,17 @@
             "share": 0.0833
           },
           {
-            "name": "GIS tools",
-            "ads": 1,
-            "share": 0.0833
-          },
-          {
-            "name": "Lineage",
+            "name": "GIS",
             "ads": 1,
             "share": 0.0833
           },
           {
             "name": "PL/SQL",
+            "ads": 1,
+            "share": 0.0833
+          },
+          {
+            "name": "Planview",
             "ads": 1,
             "share": 0.0833
           },
@@ -426,46 +410,9 @@
             "share": 0.0833
           },
           {
-            "name": "source to target mapping",
-            "ads": 1,
-            "share": 0.0833
-          },
-          {
-            "name": "UPI",
-            "ads": 1,
-            "share": 0.0833
-          },
-          {
-            "name": "validation",
-            "ads": 1,
-            "share": 0.0833
-          },
-          {
             "name": "Workday",
             "ads": 1,
             "share": 0.0833
-          }
-        ]
-      },
-      {
-        "title": "Data Analytics Specialist",
-        "matches": 1,
-        "ads": 1,
-        "pay": {
-          "median": null,
-          "p25": null,
-          "p75": null,
-          "usable": 0,
-          "offers": 0,
-          "missing": 1,
-          "predicted": 0,
-          "implausible": 0
-        },
-        "skills": [
-          {
-            "name": "Google Cloud",
-            "ads": 1,
-            "share": 1.0
           }
         ]
       },
@@ -484,23 +431,50 @@
           "implausible": 0
         },
         "skills": []
+      },
+      {
+        "title": "Data Analytics Professional",
+        "matches": 0,
+        "ads": 0,
+        "pay": {
+          "median": null,
+          "p25": null,
+          "p75": null,
+          "usable": 0,
+          "offers": 0,
+          "missing": 0,
+          "predicted": 0,
+          "implausible": 0
+        },
+        "skills": []
+      },
+      {
+        "title": "MI Analyst",
+        "matches": 0,
+        "ads": 0,
+        "pay": {
+          "median": null,
+          "p25": null,
+          "p75": null,
+          "usable": 0,
+          "offers": 0,
+          "missing": 0,
+          "predicted": 0,
+          "implausible": 0
+        },
+        "skills": []
       }
     ]
   },
   "postings": [
     {
-      "id": "5983734064",
+      "id": "5969568911",
       "title": "Data Analyst",
-      "company": "Smiths Detection",
+      "company": "Eurofins GSC IT DC",
       "location": "Bangalore, Karnataka",
-      "created": "2026-12-01",
-      "url": "https://www.adzuna.in/details/5983734064?utm_medium=api",
-      "skills": [
-        "DAX",
-        "Power BI",
-        "Power Query",
-        "SQL"
-      ],
+      "created": "2026-11-18",
+      "url": "https://www.adzuna.in/details/5969568911?utm_medium=api",
+      "skills": [],
       "level": "unstated",
       "read_by": "model",
       "cut_off": true,
@@ -515,13 +489,18 @@
       }
     },
     {
-      "id": "5969568911",
+      "id": "5983734064",
       "title": "Data Analyst",
-      "company": "Eurofins GSC IT DC",
+      "company": "Smiths Detection",
       "location": "Bangalore, Karnataka",
-      "created": "2026-11-18",
-      "url": "https://www.adzuna.in/details/5969568911?utm_medium=api",
-      "skills": [],
+      "created": "2026-12-01",
+      "url": "https://www.adzuna.in/details/5983734064?utm_medium=api",
+      "skills": [
+        "DAX",
+        "Power BI",
+        "Power Query",
+        "SQL"
+      ],
       "level": "unstated",
       "read_by": "model",
       "cut_off": true,
@@ -608,9 +587,7 @@
       "location": "Bangalore, Karnataka",
       "created": "2026-11-13",
       "url": "https://www.adzuna.in/details/5964774530?utm_medium=api",
-      "skills": [
-        "UPI"
-      ],
+      "skills": [],
       "level": "unstated",
       "read_by": "model",
       "cut_off": true,
@@ -691,27 +668,6 @@
       }
     },
     {
-      "id": "5982438950",
-      "title": "Data Analyst",
-      "company": "IBM",
-      "location": "Bangalore, Karnataka",
-      "created": "2026-11-29",
-      "url": "https://www.adzuna.in/details/5982438950?utm_medium=api",
-      "skills": [],
-      "level": "unstated",
-      "read_by": "model",
-      "cut_off": true,
-      "pay": {
-        "status": "missing",
-        "low": null,
-        "high": null,
-        "currency": "INR",
-        "period": null,
-        "read_from": null,
-        "annual": null
-      }
-    },
-    {
       "id": "5979238099",
       "title": "Data Analyst",
       "company": "Zimmer Biomet",
@@ -739,6 +695,27 @@
       "location": "Bangalore, Karnataka",
       "created": "2026-12-04",
       "url": "https://www.adzuna.in/details/5989783492?utm_medium=api",
+      "skills": [],
+      "level": "unstated",
+      "read_by": "model",
+      "cut_off": true,
+      "pay": {
+        "status": "missing",
+        "low": null,
+        "high": null,
+        "currency": "INR",
+        "period": null,
+        "read_from": null,
+        "annual": null
+      }
+    },
+    {
+      "id": "5982300432",
+      "title": "Data Analyst",
+      "company": "IBM",
+      "location": "Bangalore, Karnataka",
+      "created": "2026-11-29",
+      "url": "https://www.adzuna.in/details/5982300432?utm_medium=api",
       "skills": [],
       "level": "unstated",
       "read_by": "model",
@@ -844,6 +821,48 @@
       }
     },
     {
+      "id": "6002220974",
+      "title": "Data Analyst",
+      "company": "Target",
+      "location": "Bangalore, Karnataka",
+      "created": "2026-12-13",
+      "url": "https://www.adzuna.in/details/6002220974?utm_medium=api",
+      "skills": [],
+      "level": "unstated",
+      "read_by": "model",
+      "cut_off": true,
+      "pay": {
+        "status": "missing",
+        "low": null,
+        "high": null,
+        "currency": "INR",
+        "period": null,
+        "read_from": null,
+        "annual": null
+      }
+    },
+    {
+      "id": "6002218969",
+      "title": "Data Analyst",
+      "company": "Cisco",
+      "location": "Bangalore, Karnataka",
+      "created": "2026-12-13",
+      "url": "https://www.adzuna.in/details/6002218969?utm_medium=api",
+      "skills": [],
+      "level": "unstated",
+      "read_by": "model",
+      "cut_off": true,
+      "pay": {
+        "status": "missing",
+        "low": null,
+        "high": null,
+        "currency": "INR",
+        "period": null,
+        "read_from": null,
+        "annual": null
+      }
+    },
+    {
       "id": "5964494066",
       "title": "Clinical Data Analyst",
       "company": "HyrHub",
@@ -914,7 +933,7 @@
       "created": "2026-12-02",
       "url": "https://www.adzuna.in/details/5986177203?utm_medium=api",
       "skills": [],
-      "level": "mid",
+      "level": "senior",
       "read_by": "model",
       "cut_off": true,
       "pay": {
@@ -1075,14 +1094,14 @@
       }
     },
     {
-      "id": "5988869388",
-      "title": "BI/Data Analyst - Power Platform",
-      "company": "Eurofins GSC IT DC",
-      "location": "Bangalore, Karnataka",
-      "created": "2026-12-04",
-      "url": "https://www.adzuna.in/details/5988869388?utm_medium=api",
+      "id": "6000814523",
+      "title": "Sr. Data Analyst",
+      "company": "Stanley Black and Decker",
+      "location": "Koramangala, Bangalore",
+      "created": "2026-12-12",
+      "url": "https://www.adzuna.in/details/6000814523?utm_medium=api",
       "skills": [],
-      "level": "unstated",
+      "level": "senior",
       "read_by": "model",
       "cut_off": true,
       "pay": {
@@ -1096,35 +1115,14 @@
       }
     },
     {
-      "id": "5963084588",
-      "title": "Senior Clinical Data Analyst",
-      "company": "HyrHub",
+      "id": "5988869388",
+      "title": "BI/Data Analyst - Power Platform",
+      "company": "Eurofins GSC IT DC",
       "location": "Bangalore, Karnataka",
-      "created": "2026-11-12",
-      "url": "https://www.adzuna.in/details/5963084588?utm_medium=api",
+      "created": "2026-12-04",
+      "url": "https://www.adzuna.in/details/5988869388?utm_medium=api",
       "skills": [],
-      "level": "senior",
-      "read_by": "model",
-      "cut_off": true,
-      "pay": {
-        "status": "usable",
-        "low": 700000.0,
-        "high": 1500000.0,
-        "currency": "INR",
-        "period": "year",
-        "read_from": "size",
-        "annual": 1100000
-      }
-    },
-    {
-      "id": "5963463980",
-      "title": "Data Analyst -Technical Lead",
-      "company": "RGBSI",
-      "location": "Bangalore, Karnataka",
-      "created": "2026-11-12",
-      "url": "https://www.adzuna.in/details/5963463980?utm_medium=api",
-      "skills": [],
-      "level": "lead",
+      "level": "unstated",
       "read_by": "model",
       "cut_off": true,
       "pay": {
@@ -1254,7 +1252,7 @@
       "created": "2026-12-12",
       "url": "https://www.adzuna.in/details/6001429083?utm_medium=api",
       "skills": [],
-      "level": "senior",
+      "level": "mid",
       "read_by": "model",
       "cut_off": true,
       "pay": {
@@ -1468,7 +1466,6 @@
       "created": "2026-12-09",
       "url": "https://www.adzuna.in/details/5996255177?utm_medium=api",
       "skills": [
-        "CRM",
         "Salesforce"
       ],
       "level": "lead",
@@ -1697,27 +1694,6 @@
       }
     },
     {
-      "id": "5990446853",
-      "title": "Senior Analyst, Data Automation",
-      "company": "Johnson and Johnson",
-      "location": "Bangalore, Karnataka",
-      "created": "2026-12-05",
-      "url": "https://www.adzuna.in/details/5990446853?utm_medium=api",
-      "skills": [],
-      "level": "senior",
-      "read_by": "model",
-      "cut_off": true,
-      "pay": {
-        "status": "missing",
-        "low": null,
-        "high": null,
-        "currency": "INR",
-        "period": null,
-        "read_from": null,
-        "annual": null
-      }
-    },
-    {
       "id": "5998119869",
       "title": "GIS Analyst - Data Solutions",
       "company": "Azira",
@@ -1727,7 +1703,7 @@
       "skills": [
         "AWS",
         "Apache Spark",
-        "GIS tools",
+        "GIS",
         "Python",
         "SQL"
       ],
@@ -1752,11 +1728,7 @@
       "created": "2026-11-26",
       "url": "https://www.adzuna.in/details/5979867013?utm_medium=api",
       "skills": [
-        "Data Profiling",
-        "Lineage",
-        "SQL",
-        "source to target mapping",
-        "validation"
+        "SQL"
       ],
       "level": "lead",
       "read_by": "model",
@@ -1841,73 +1813,10 @@
       "location": "Rameshnagar, Bangalore",
       "created": "2026-11-14",
       "url": "https://www.adzuna.in/details/5966103129?utm_medium=api",
-      "skills": [],
-      "level": "unstated",
-      "read_by": "model",
-      "cut_off": true,
-      "pay": {
-        "status": "missing",
-        "low": null,
-        "high": null,
-        "currency": "INR",
-        "period": null,
-        "read_from": null,
-        "annual": null
-      }
-    },
-    {
-      "id": "5992075787",
-      "title": "Analyst Planview Platform Data & Reporting",
-      "company": "Magna International, Inc",
-      "location": "Bangalore, Karnataka",
-      "created": "2026-12-06",
-      "url": "https://www.adzuna.in/details/5992075787?utm_medium=api",
-      "skills": [],
-      "level": "unstated",
-      "read_by": "model",
-      "cut_off": true,
-      "pay": {
-        "status": "missing",
-        "low": null,
-        "high": null,
-        "currency": "INR",
-        "period": null,
-        "read_from": null,
-        "annual": null
-      }
-    },
-    {
-      "id": "5995666742",
-      "title": "Data Analytics Sales Specialist, Google Cloud",
-      "company": "Google",
-      "location": "Bangalore, Karnataka",
-      "created": "2026-12-09",
-      "url": "https://www.adzuna.in/details/5995666742?utm_medium=api",
       "skills": [
-        "Google Cloud"
+        "Planview"
       ],
       "level": "unstated",
-      "read_by": "model",
-      "cut_off": true,
-      "pay": {
-        "status": "missing",
-        "low": null,
-        "high": null,
-        "currency": "INR",
-        "period": null,
-        "read_from": null,
-        "annual": null
-      }
-    },
-    {
-      "id": "5971231016",
-      "title": "BUSINESS INTELLIGENCE ANALYST IV",
-      "company": "TE Connectivity",
-      "location": "Bangalore, Karnataka",
-      "created": "2026-11-19",
-      "url": "https://www.adzuna.in/details/5971231016?utm_medium=api",
-      "skills": [],
-      "level": "senior",
       "read_by": "model",
       "cut_off": true,
       "pay": {
@@ -1950,6 +1859,27 @@
       "url": "https://www.adzuna.in/details/5992088766?utm_medium=api",
       "skills": [],
       "level": "senior",
+      "read_by": "model",
+      "cut_off": true,
+      "pay": {
+        "status": "missing",
+        "low": null,
+        "high": null,
+        "currency": "INR",
+        "period": null,
+        "read_from": null,
+        "annual": null
+      }
+    },
+    {
+      "id": "5993036576",
+      "title": "BUSINESS INTELLIGENCE ANALYST II",
+      "company": "TE Connectivity",
+      "location": "Bangalore, Karnataka",
+      "created": "2026-12-07",
+      "url": "https://www.adzuna.in/details/5993036576?utm_medium=api",
+      "skills": [],
+      "level": "mid",
       "read_by": "model",
       "cut_off": true,
       "pay": {
