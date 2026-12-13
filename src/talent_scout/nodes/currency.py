@@ -6,20 +6,21 @@ from talent_scout.analysis.currency import PER_USD
 from talent_scout.config import COUNTRIES
 from talent_scout.state import ScoutState
 
-# There are no user accounts, so there is one set of preferences per installation.
-PREFERENCES = ("preferences",)
+# The command line has one set of preferences per installation. The web page has one per browser.
+SHARED = "shared"
 LOCAL = "LOCAL"
 
 
 def choose_currency(state: ScoutState, *, store: BaseStore) -> dict:
     """Runs after intake, because the local currency depends on the country."""
+    preferences = ("preferences", state.get("visitor", SHARED))
     local = COUNTRIES[state["request"]["country"]].currency
     chosen = state.get("currency")
     if chosen == LOCAL:
-        store.delete(PREFERENCES, "currency")
+        store.delete(preferences, "currency")
         return {"currency": local, "trace": ["Pay is reported in the local currency again."]}
     if chosen:
-        store.put(PREFERENCES, "currency", {"code": chosen})
+        store.put(preferences, "currency", {"code": chosen})
         note = f"Pay is reported in {chosen}, as asked. This is remembered for later runs."
         return {"trace": [note]}
 
@@ -30,7 +31,7 @@ def choose_currency(state: ScoutState, *, store: BaseStore) -> dict:
         note = f"There is no exchange rate for {named} here, so pay is in {local}."
         return {"currency": local, "trace": [note], "assumptions": [note]}
 
-    remembered = store.get(PREFERENCES, "currency")
+    remembered = store.get(preferences, "currency")
     if remembered is None or remembered.value["code"] == local:
         return {"currency": local}
     code = remembered.value["code"]

@@ -9,7 +9,7 @@ from langgraph.graph.state import CompiledStateGraph
 from langgraph.types import Command
 
 from talent_scout.analysis.currency import PER_USD
-from talent_scout.nodes.currency import LOCAL
+from talent_scout.nodes.currency import LOCAL, SHARED
 
 # Batches read at the same time. More would trip the rate limit of a new LLM account.
 MAX_PARALLEL = 4
@@ -31,9 +31,10 @@ def start_run(
     *,
     review: bool = False,
     currency: str | None = None,
+    visitor: str = SHARED,
     on_trace: OnTrace | None = None,
 ) -> RunStep:
-    start: dict[str, Any] = {"raw_request": request, "review_plan": review}
+    start: dict[str, Any] = {"raw_request": request, "review_plan": review, "visitor": visitor}
     if currency:
         start["currency"] = currency.upper()
         if start["currency"] not in {*PER_USD, LOCAL}:

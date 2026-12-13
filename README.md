@@ -56,6 +56,10 @@ pip install -e ".[ui]"
 uvicorn --factory talent_scout.ui.app:from_settings
 ```
 
+`render.yaml` puts that page on [Render](https://render.com)'s free plan: New > Blueprint, pick the
+repository and type in the keys it asks for. There, `MAX_RUNS_PER_HOUR` caps what visitors can spend
+of your quota. The free plan sleeps after 15 minutes and loses its disk, so paused runs go too.
+
 `python -m evals.ask_or_skip` measures how well your model decides when to ask, on 36
 labelled requests. 12 of them share no words with the examples in the prompt.
 

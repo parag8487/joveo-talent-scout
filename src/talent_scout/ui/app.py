@@ -5,21 +5,25 @@ uvicorn --factory talent_scout.ui.app:from_settings
 
 import json
 import logging
+import math
+import time
+from collections import deque
 from collections.abc import AsyncIterator, Callable, Iterator
 from contextlib import asynccontextmanager
 from pathlib import Path
 from queue import Queue
-from threading import Thread
+from threading import Lock, Thread
 from typing import Annotated, Any
 
 from fastapi import FastAPI
 from fastapi.responses import FileResponse, StreamingResponse
-from pydantic import BaseModel, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints
 
 from talent_scout.config import get_settings, missing_llm_key
 from talent_scout.deps import Deps, make_deps
 from talent_scout.graph import build_graph
 from talent_scout.memory import DEFAULT_FOLDER, open_memory
+from talent_scout.nodes.currency import SHARED
 from talent_scout.render import to_markdown
 from talent_scout.runner import OnTrace, RunStep, load_run, resume_run, start_run
 from talent_scout.schemas.brief import Brief
@@ -32,10 +36,41 @@ class NewRun(BaseModel):
     request: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=300)]
     review: bool = False
     currency: str | None = None
+    # Made up by the page and kept in the browser, so each visitor has their own currency.
+    visitor: str = Field(default=SHARED, pattern=r"^[\w-]{1,64}$")
 
 
 class Answer(BaseModel):
     answer: list[str] | dict[str, Any]
+
+
+class RunLimit:
+    """Caps how many runs start in any hour, because visitors spend the owner's API quota."""
+
+    def __init__(self, per_hour: int | None, clock: Callable[[], float] = time.monotonic) -> None:
+        self._per_hour = per_hour
+        self._clock = clock
+        self._started: deque[float] = deque()
+        self._lock = Lock()
+
+    def take(self) -> None:
+        if self._per_hour is None:
+            return
+        with self._lock:
+            now = self._clock()
+            while self._started and now - self._started[0] >= 3600:
+                self._started.popleft()
+            if len(self._started) >= self._per_hour:
+                minutes = math.ceil((3600 - (now - self._started[0])) / 60)
+                raise ValueError(
+                    f"This page allows {_count(self._per_hour, 'run')} an hour for all visitors "
+                    f"together. Please try again in {_count(minutes, 'minute')}."
+                )
+            self._started.append(now)
+
+
+def _count(number: int, noun: str) -> str:
+    return f"{number} {noun}" + ("" if number == 1 else "s")
 
 
 def from_settings() -> FastAPI:
@@ -52,6 +87,7 @@ def create_app(deps: Deps, memory_folder: Path = DEFAULT_FOLDER) -> FastAPI:
             app.state.graph = build_graph(deps, checkpointer, store)
             yield
 
+    limit = RunLimit(deps.settings.max_runs_per_hour)
     app = FastAPI(title="Talent Market Scout", lifespan=lifespan)
 
     @app.get("/")
@@ -60,15 +96,18 @@ def create_app(deps: Deps, memory_folder: Path = DEFAULT_FOLDER) -> FastAPI:
 
     @app.post("/api/runs")
     def new_run(body: NewRun) -> StreamingResponse:
-        return _stream(
-            lambda on_trace: start_run(
+        def go(on_trace: OnTrace) -> RunStep:
+            limit.take()
+            return start_run(
                 app.state.graph,
                 body.request,
                 review=body.review,
                 currency=body.currency or None,
+                visitor=body.visitor,
                 on_trace=on_trace,
             )
-        )
+
+        return _stream(go)
 
     @app.post("/api/runs/{thread_id}/answer")
     def answer(thread_id: str, body: Answer) -> StreamingResponse:

@@ -1,0 +1,27 @@
+# The web page on Render's free plan. Keys are typed into Render's dashboard, never kept here.
+services:
+  - type: web
+    name: talent-market-scout
+    runtime: python
+    plan: free
+    region: singapore
+    branch: main
+    autoDeployTrigger: checksPass
+    buildCommand: pip install ".[google,ui]"
+    startCommand: uvicorn --factory talent_scout.ui.app:from_settings --host 0.0.0.0 --port $PORT
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      - key: LLM_MODEL
+        value: google_genai:gemini-3.5-flash-lite
+      - key: JOBS_SOURCE
+        value: adzuna
+      - key: MAX_RUNS_PER_HOUR
+        value: "5"
+      - key: GOOGLE_API_KEY
+        sync: false
+      - key: ADZUNA_APP_ID
+        sync: false
+      - key: ADZUNA_APP_KEY
+        sync: false

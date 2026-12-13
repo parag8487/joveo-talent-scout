@@ -145,6 +145,13 @@ function showPause({ thread_id, pause }) {
   inputs[0].focus();
 }
 
+// So a currency is remembered for this browser and not for every visitor.
+function visitor() {
+  const id = localStorage.getItem("visitor") ?? crypto.randomUUID();
+  localStorage.setItem("visitor", id);
+  return id;
+}
+
 const number = (value) => Math.round(value).toLocaleString("en-US");
 const tile = (label, value, note) =>
   el("div", { className: "card" }, el("div", { className: "muted small" }, label), el("div", { className: "big" }, value), el("p", { className: "small" }, note));
@@ -214,7 +221,7 @@ $("ask").onsubmit = (submit) => {
   submit.preventDefault();
   $("progress").replaceChildren();
   $("brief").replaceChildren();
-  run("/api/runs", { request: $("request").value, review: $("review").checked, currency: $("currency").value.trim() || null });
+  run("/api/runs", { request: $("request").value, review: $("review").checked, currency: $("currency").value.trim() || null, visitor: visitor() });
 };
 </script>
 </body>

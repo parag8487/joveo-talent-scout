@@ -57,6 +57,7 @@ class Settings:
     default_country: str = "us"
 
     max_clarify_rounds: int = 2
+    max_runs_per_hour: int | None = None  # web page only; None means no limit
 
     search_radius_km: int = 30  # Adzuna's own default is 5, too small for a metro area
     window_days: int = 30
@@ -107,6 +108,7 @@ def settings_from_env() -> Settings:
         adzuna_app_key=_env("ADZUNA_APP_KEY"),
         jobs_source=(_env("JOBS_SOURCE") or "auto").lower(),
         default_country=(_env("DEFAULT_COUNTRY") or "us").lower(),
+        max_runs_per_hour=int(_env("MAX_RUNS_PER_HOUR") or 0) or None,
         search_radius_km=int(_env("SEARCH_RADIUS_KM") or Settings.search_radius_km),
         target_postings=int(_env("TARGET_POSTINGS") or Settings.target_postings),
     )

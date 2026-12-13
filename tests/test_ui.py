@@ -3,7 +3,7 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from talent_scout.ui.app import create_app
+from talent_scout.ui.app import RunLimit, create_app
 from tests.conftest import ENGINEER_TEXAS, parsed, script
 
 
@@ -60,3 +60,43 @@ def test_an_unexpected_failure_does_not_show_its_details(make_deps, tmp_path):
 
     assert last["type"] == "error"
     assert "NoneType" not in last["message"]
+
+
+def test_a_public_page_stops_starting_runs_at_the_limit(make_deps, tmp_path):
+    answers = script(ParsedRequest=[ENGINEER_TEXAS, parsed(role="Software Engineer")])
+    deps = make_deps(answers, max_runs_per_hour=1)
+
+    with TestClient(create_app(deps, tmp_path)) as client:
+        first = events(client.post("/api/runs", json={"request": "Engineer, Texas"}))[-1]
+        refused = events(client.post("/api/runs", json={"request": "Nurse, Leeds"}))
+        path = f"/api/runs/{first['thread_id']}/answer"
+        answered = events(client.post(path, json={"answer": ["Software", "Austin"]}))[-1]
+
+    assert [event["type"] for event in refused] == ["error"]
+    assert "1 run an hour" in refused[0]["message"]
+    assert answered["type"] == "brief"  # a run that was let in can always be finished
+
+
+def test_runs_are_allowed_again_after_an_hour():
+    now = [0.0]
+    limit = RunLimit(2, clock=lambda: now[0])
+    limit.take()
+    now[0] = 1800
+    limit.take()
+
+    now[0] = 3540
+    with pytest.raises(ValueError, match="in 1 minute"):
+        limit.take()
+    now[0] = 3600
+    limit.take()
+
+
+def test_one_visitor_does_not_set_the_currency_for_another(make_deps, tmp_path):
+    def currency(client, **body):
+        last = events(client.post("/api/runs", json={"request": "Data Analyst, Pune"} | body))[-1]
+        return last["brief"]["currency"]
+
+    with TestClient(create_app(make_deps(script()), tmp_path)) as client:
+        assert currency(client, visitor="a", currency="USD") == "USD"
+        assert currency(client, visitor="b") == "INR"
+        assert currency(client, visitor="a") == "USD"
