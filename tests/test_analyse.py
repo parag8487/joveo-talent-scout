@@ -1,5 +1,7 @@
+import math
+
 from talent_scout.graph import build_graph
-from talent_scout.nodes.analyse import aggregate, analyse, split_into_batches
+from talent_scout.nodes.analyse import BATCH_SIZE, aggregate, analyse, split_into_batches
 from talent_scout.runner import start_run
 from tests.conftest import read_ads, script
 
@@ -59,14 +61,25 @@ def test_the_model_reads_skills_and_level(make_deps):
     ]
 
 
-def test_our_own_list_adds_what_the_model_overlooked(make_deps):
+def test_our_own_list_adds_what_the_model_overlooked_in_a_title(make_deps):
+    batch = ads(1)
+    batch[0]["title"] = "Senior Data Analyst, Tableau"
     deps = make_deps({"AdBatch": [{"ads": [reading(1, ["SQL"], "unstated")]}]})
 
-    (result,) = analyse({"batch": ads(1), "role": "Data Analyst"}, deps)["readings"]
+    (result,) = analyse({"batch": batch, "role": "Data Analyst"}, deps)["readings"]
 
     assert sorted(set(result["skills"])) == ["SQL", "Tableau"]
     assert result["level"] == "senior"  # from the title
     assert result["read_by"] == "model"
+
+
+def test_a_skill_the_model_left_out_of_the_text_is_not_added_back(make_deps):
+    batch = ads(1, text="Employer: Amazon Web Services, Inc. You will use SQL.")
+    deps = make_deps({"AdBatch": [{"ads": [reading(1, ["SQL"])]}]})
+
+    (result,) = analyse({"batch": batch, "role": "Data Analyst"}, deps)["readings"]
+
+    assert result["skills"] == ["SQL"]
 
 
 def test_a_skill_the_ad_does_not_mention_is_dropped(make_deps):
@@ -116,7 +129,7 @@ def test_a_whole_run_reads_every_posting_in_parallel_batches(make_deps):
     step = start_run(build_graph(deps), "Data Analyst, Bangalore")
 
     assert len(step.state["rows"]) == len(step.state["postings"]) > 150
-    assert deps.model.calls("AdBatch") == 4
+    assert deps.model.calls("AdBatch") == math.ceil(len(step.state["postings"]) / BATCH_SIZE) > 1
     assert not step.state["warnings"]
 
 

@@ -50,19 +50,27 @@ def test_requests_per_attempt_are_capped(make_deps):
     assert pages == [7, 1]
 
 
+def test_the_requested_title_is_never_searched_thinly(make_deps):
+    calls = [asks("Data Analyst", 1), asks("BI Analyst", 1)]
+
+    pages = [args["pages"] for args in keep_to_plan(calls, PLAN, make_deps({}).settings)]
+
+    assert pages == [3, 1]  # 150 ads are the target
+
+
 def test_a_nonsense_page_count_is_replaced_by_an_even_share(make_deps):
     settings = make_deps({}).settings
 
     for nonsense in ("lots", -3, None):
         searches = keep_to_plan([asks("Data Analyst", nonsense)], PLAN, settings)
-        assert [args["pages"] for args in searches] == [2, 2]
+        assert [args["pages"] for args in searches] == [3, 2]
 
 
 def test_the_plan_runs_without_tool_calls(make_deps):
     for no_calls in ([], ConnectionError("down")):
         result = fetch({"plan": PLAN}, make_deps({"tools": [no_calls]}))
 
-        assert [s["rows"] for s in result["searches"]] == [100, 100]
+        assert [s["rows"] for s in result["searches"]] == [150, 100]
         assert any("no usable tool calls" in w for w in result["warnings"])
 
 
@@ -73,8 +81,8 @@ def test_every_row_is_accounted_for_across_attempts(make_deps):
     second = fetch(first | {"plan": PLAN}, deps)
 
     counts = second["counts"]
-    assert counts["fetched"] == 400
-    assert counts["repeats"] == 200
+    assert counts["fetched"] == 500
+    assert counts["repeats"] == 250
     assert counts["fetched"] == sum(v for k, v in counts.items() if k != "fetched")
     assert counts["analysed"] == len(second["postings"])
 

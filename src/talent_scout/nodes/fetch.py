@@ -94,7 +94,8 @@ def keep_to_plan(calls: list[dict], plan: SearchPlan, settings: Settings) -> lis
     title that is not in the plan is dropped and one the model left out is added.
     """
     asked = {str(c["args"].get("title")).strip().lower(): c["args"].get("pages") for c in calls}
-    even_share = math.ceil(settings.target_postings / PAGE_SIZE / len(plan["titles"]))
+    whole_target = math.ceil(settings.target_postings / PAGE_SIZE)
+    even_share = math.ceil(whole_target / len(plan["titles"]))
 
     searches, budget = [], settings.max_pages_per_attempt
     for position, title in enumerate(plan["titles"], start=1):
@@ -102,6 +103,10 @@ def keep_to_plan(calls: list[dict], plan: SearchPlan, settings: Settings) -> lis
         pages = asked.get(title.lower())
         if not isinstance(pages, int | float) or pages < 1:
             pages = even_share
+        if position == 1:
+            # The requested title carries the salary band and the outlook. With one page in one
+            # run and three in the next, the same request got two different outlooks.
+            pages = max(pages, whole_target)
         pages = max(1, min(int(pages), budget - still_to_come))
         budget -= pages
         searches.append({"title": title, "pages": pages, **_market(plan)})

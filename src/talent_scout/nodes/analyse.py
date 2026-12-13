@@ -57,12 +57,12 @@ def analyse(task: BatchTask, deps: Deps) -> dict:
             skills = [s for s in found[number].skills if mentions(text, s)]
             if dropped := set(found[number].skills) - set(skills):
                 log.info("not in ad %s, so dropped: %s", ad["id"], ", ".join(sorted(dropped)))
+            # The model overlooks some plain cases, such as C++ in a title. In the text our
+            # list would add back names the model left out for a good reason.
+            skills += [s for s in find_skills(ad["title"]) if s not in skills]
             level, read_by = found[number].level, "model"
         else:
-            skills, level, read_by = [], "unstated", "rules"
-        # The model overlooks some plain cases, such as C++ in a title. With no answer from
-        # it at all, these two rules do the whole job.
-        skills += [s for s in find_skills(text) if s not in skills]
+            skills, level, read_by = find_skills(text), "unstated", "rules"
         if level == "unstated":
             level = level_from_title(ad["title"], role)
         readings.append(Reading(id=ad["id"], skills=skills, level=level, read_by=read_by))
