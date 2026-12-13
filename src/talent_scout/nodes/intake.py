@@ -15,9 +15,12 @@ from talent_scout.state import HiringRequest, QAPair, ScoutState
 # Levels that employers put in job titles, so that a search by title can find them.
 TITLE_LEVELS = ("junior", "senior", "lead", "principal", "staff")
 
+READ_WITHOUT_MODEL = "The model could not read the request, so it was split at the comma."
+
 
 def intake(state: ScoutState, deps: Deps) -> dict:
     raw, qa = state["raw_request"], state.get("qa", [])
+    rounds = state.get("clarify_rounds", 0)
     warnings = []
     try:
         parsed = structured_call(
@@ -25,16 +28,17 @@ def intake(state: ScoutState, deps: Deps) -> dict:
             ParsedRequest,
             [
                 SystemMessage(prompts.SYSTEM.format(countries=_country_list())),
-                HumanMessage(prompts.USER.format(request=raw, qa=_format_qa(qa))),
+                HumanMessage(
+                    _user_prompt(raw, qa, last=rounds >= deps.settings.max_clarify_rounds)
+                ),
             ],
             fallback=deps.fallback_model,
         )
     except StructuredOutputError:
         parsed = split_at_comma(raw, qa)
-        warnings.append("The model could not read the request, so it was split at the comma.")
+        warnings.append(READ_WITHOUT_MODEL)
 
     questions = questions_to_ask(parsed)
-    rounds = state.get("clarify_rounds", 0)
     if questions and rounds < deps.settings.max_clarify_rounds:
         return {
             "questions": questions,
@@ -57,6 +61,11 @@ def intake(state: ScoutState, deps: Deps) -> dict:
     }
 
 
+def _user_prompt(raw: str, qa: list[QAPair], *, last: bool) -> str:
+    text = prompts.USER.format(request=raw, qa=_format_qa(qa))
+    return text + prompts.LAST_ROUND if last else text
+
+
 def questions_to_ask(parsed: ParsedRequest) -> list[str]:
     """One question about the role and one about the place, at most. Empty means go ahead.
 
@@ -75,7 +84,9 @@ def questions_to_ask(parsed: ParsedRequest) -> list[str]:
     elif not parsed.country_code:
         questions.append("Which country should I search in?")
     elif parsed.country_code not in COUNTRIES:
-        questions.append(f"I can only search in {_country_list()}. Which of these should I use?")
+        questions.append(
+            f"I can only search in {_country_list()}. Which country and city should I use?"
+        )
     return questions
 
 
@@ -90,7 +101,7 @@ def settle(parsed: ParsedRequest, raw: str, settings: Settings) -> tuple[HiringR
         assumptions.append("No place to go on, so searched the whole country.")
 
     scope = parsed.location_scope if parsed.has_place else "country"
-    role, level_note = _with_level(parsed.role or raw, parsed.seniority)
+    role, level_note = _with_level(parsed.role or raw.partition(",")[0].strip(), parsed.seniority)
     assumptions += level_note
     request = HiringRequest(
         role=role,

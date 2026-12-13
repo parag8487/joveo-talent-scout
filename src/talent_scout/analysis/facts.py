@@ -26,8 +26,9 @@ def build_facts(
     facts = [
         _fact(
             "demand",
-            f'{main["matches"]} open ads match "{main["title"]}" ({place}). {ads} relevant ads '
-            f"were analysed, from {employers['named']} named employers.",
+            f'{main["matches"]} open ads match "{main["title"]}" ({place}). Over all '
+            f"searched titles, {ads} relevant ads were analysed. The {ads} analysed ads come from "
+            f"{employers['named']} named employers.",
             ads,
             wider,
         )

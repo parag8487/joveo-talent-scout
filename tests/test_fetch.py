@@ -4,6 +4,7 @@ from talent_scout.runner import start_run
 from talent_scout.tools.adzuna import JobsAPIError
 from talent_scout.tools.offline import OfflineJobs
 from tests.conftest import script
+from tests.fakes import ScriptedModel
 
 PLAN = {
     "titles": ["Data Analyst", "BI Analyst"],
@@ -111,3 +112,13 @@ def test_from_request_to_postings(make_deps):
     assert step.pause is None
     assert len(step.state["postings"]) > 150
     assert all("Analyst" in p["title"] for p in step.state["postings"])
+
+
+def test_the_fallback_model_calls_the_tool_when_the_first_cannot_be_reached(make_deps):
+    deps = make_deps(script(tools=[ConnectionError("quota used up")]))
+    deps.fallback_model = ScriptedModel(script())
+
+    state = start_run(build_graph(deps), "Data Analyst, Bangalore").state
+
+    assert deps.fallback_model.calls("tools") == 1
+    assert not any("no usable tool calls" in warning for warning in state["warnings"])

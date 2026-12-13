@@ -9,6 +9,9 @@ from talent_scout.analysis.postings import title_matches
 from talent_scout.analysis.salary import summarise_pay
 from talent_scout.state import Employers, Metrics, PaySummary, Recency, Row, SkillCount, TitleStats
 
+# Enough open ads to show that employers use the title.
+MIN_ADS_FOR_TITLE = 30
+
 _LEGAL_FORMS = re.compile(
     r"\b(private|pvt|limited|ltd|llp|llc|inc|incorporated|corp|corporation|plc|gmbh|co)\b"
 )
@@ -118,3 +121,15 @@ def _per_title(rows: list[Row], matches: dict[str, int]) -> list[TitleStats]:
 
 def _share(part: int, whole: int) -> float:
     return round(part / whole, 4) if whole else 0.0
+
+
+def best_title(titles: list[TitleStats]) -> TitleStats:
+    """The requested title, which comes first, unless employers hardly use it.
+
+    Another title can have more ads because it is a different job. The model is asked to
+    leave those out but does not always do so, and a wrong title would spoil the brief.
+    """
+    requested = titles[0]
+    if requested["matches"] >= MIN_ADS_FOR_TITLE:
+        return requested
+    return max(titles, key=lambda title: title["matches"])

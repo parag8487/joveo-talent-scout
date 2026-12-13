@@ -34,13 +34,14 @@ def decide_outlook(
 
     crowded, senior = matches >= CROWDED_MARKET, senior_share >= SENIOR_HEAVY
     competition = f"{matches} open ads compete for the same title"
-    seniority = f"{senior_share:.0%} of the ads ask for senior or lead level"
+    asks = "ask for senior or lead level"
+    seniority = f"{senior_share:.0%} of the ads {asks}"
     if crowded and senior:
         return Outlook(label="Hard to fill", reason=f"{competition} and {seniority}.")
     if crowded or senior:
         reason = competition if crowded else seniority
         return Outlook(label="Competitive", reason=f"{reason}.")
+    few = f"only {seniority}" if round(senior_share, 2) else f"none of the ads {asks}"
     return Outlook(
-        label="Favourable",
-        reason=f"{matches} open ads is moderate competition, and only {seniority}.",
+        label="Favourable", reason=f"{matches} open ads is moderate competition, and {few}."
     )

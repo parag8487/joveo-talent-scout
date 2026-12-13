@@ -136,6 +136,12 @@ def test_outlook_rule(ads_as_asked, matches, senior_share, label):
     assert outlook["reason"].count(".") == 1
 
 
+def test_no_senior_ads_is_said_in_words():
+    reason = decide_outlook(80, 90, 0.0, api_failed=False)["reason"]
+
+    assert "none of the ads ask" in reason and "0%" not in reason
+
+
 def test_no_ads_at_all_is_not_called_a_small_market():
     reason = decide_outlook(0, 0, 0.0, api_failed=False)["reason"]
 

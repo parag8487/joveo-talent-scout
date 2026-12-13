@@ -7,7 +7,7 @@ from talent_scout.graph import build_graph
 from talent_scout.render import to_markdown
 from talent_scout.runner import start_run
 from talent_scout.schemas.brief import Brief
-from talent_scout.tools.adzuna import JobsAPIError
+from talent_scout.tools.adzuna import JobsAPIError, SearchResult
 from talent_scout.tools.offline import OfflineJobs
 from tests.conftest import parsed, script, write_brief
 
@@ -76,6 +76,12 @@ def test_without_the_model_the_brief_is_made_of_computed_sentences(run):
     assert any("could not write" in w for w in brief["run_notes"]["warnings"])
 
 
+def test_a_request_read_without_the_model_is_flagged_at_the_top(run):
+    brief = run(ParsedRequest=[ConnectionError("quota used up")])["brief"]
+
+    assert any("model was not available" in caveat for caveat in brief["caveats"])
+
+
 def test_an_outage_gives_an_honest_empty_brief(run):
     class Down(OfflineJobs):
         def search(self, query):
@@ -84,9 +90,21 @@ def test_an_outage_gives_an_honest_empty_brief(run):
     brief = run(jobs=Down())["brief"]
 
     assert brief["insights"] == []
+    assert brief["summary"].startswith("The job search failed")
     assert brief["outlook"]["label"] == "Unknown"
     assert brief["recommendation"]["salary_band"] is None
     assert "HTTP 503" in to_markdown(Brief.model_validate(brief))
+
+
+def test_no_ads_anywhere_is_said_plainly(run):
+    class Nothing(OfflineJobs):
+        def search(self, query):
+            return SearchResult(0, [])
+
+    brief = run(jobs=Nothing())["brief"]
+
+    assert brief["caveats"][-1] == "No relevant ads were found, even in a wider search."
+    assert "no ads" in brief["recommendation"]["salary_note"]
 
 
 def test_a_broader_title_is_never_recommended(run):
@@ -128,7 +146,12 @@ def test_another_title_is_recommended_only_if_the_requested_one_is_rare(run, ask
             result.total = asked_for if query.title == "Data Analyst" else 139
             return result
 
-    assert run(jobs=Matches())["brief"]["recommendation"]["title"] == best
+    brief = run(jobs=Matches())["brief"]
+
+    assert brief["recommendation"]["title"] == best
+    # The outlook is about the same title, or it would call a busy market quiet.
+    assert brief["outlook"]["reason"].startswith("65 " if best == "Data Analyst" else "139 ")
+    assert any("BI Analyst" in a for a in brief["run_notes"]["assumptions"]) == (asked_for < 30)
 
 
 def test_made_up_postings_are_flagged_at_the_top(run):
@@ -193,6 +216,14 @@ def test_the_brief_says_how_recent_the_ads_are():
     assert "20 of 50 ads (40%) were posted in the last 7 days" in fact["text"]
     assert "11 days old" in fact["text"] and "30 days" in fact["text"]
     assert fact["ads"] == 50
+
+
+def test_the_employer_count_is_tied_to_the_analysed_ads():
+    employers = {"named": 41, "ads_without_name": 0, "top": [], "top5_share": 0.0}
+
+    text = facts_for(employers=employers)["demand"]["text"]
+
+    assert "The 64 analysed ads come from 41 named employers." in text
 
 
 def test_the_largest_employers_are_named_with_their_ads():

@@ -77,14 +77,16 @@ def ask_for_calls(plan: SearchPlan, deps: Deps) -> list[dict]:
         target=deps.settings.target_postings,
         max_pages=deps.settings.max_pages_per_attempt,
     )
-    try:
-        reply = deps.model.bind_tools([deps.search_tool]).invoke(
-            [SystemMessage(prompts.SYSTEM), HumanMessage(prompt)]
-        )
-    except Exception as exc:  # whatever went wrong, the plan can be searched without it
-        log.warning("tool calling failed: %s", exc)
-        return []
-    return [call for call in reply.tool_calls if call["name"] == deps.search_tool.name]
+    messages = [SystemMessage(prompts.SYSTEM), HumanMessage(prompt)]
+    for model in filter(None, [deps.model, deps.fallback_model]):
+        try:
+            reply = model.bind_tools([deps.search_tool]).invoke(messages)
+        except Exception as exc:  # whatever went wrong, the plan can be searched without it
+            log.warning("tool calling failed: %s", exc)
+            continue
+        if calls := [call for call in reply.tool_calls if call["name"] == deps.search_tool.name]:
+            return calls
+    return []
 
 
 def keep_to_plan(calls: list[dict], plan: SearchPlan, settings: Settings) -> list[dict]:

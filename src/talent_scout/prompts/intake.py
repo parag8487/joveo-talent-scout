@@ -18,13 +18,25 @@ known country are clear.
 A question must be answerable in a few words and name the likely options, for example
 "Software, civil or mechanical engineering?".
 
-Earlier questions and answers are included if there are any. Use them. When an answer is
-vague ("not sure", "anything"), treat the point as settled and note in `assumptions` what
-you took: for the role its most common reading, for the place the one in the request.
+Earlier questions and answers are included if there are any. Use them. When the reader does
+not mind or does not know ("not sure", "anything"), treat the point as settled and note in
+`assumptions` what you took: for the role one specific job, the most common one ("Software
+Engineer" for "Engineer"), and for the place the one in the request.
 
-An answer can narrow the place but never widen it. If the request says "Texas" and the
-answer is "the whole state", "anything" or not a place at all, then `location` is "Texas"
-with the scope "region". It is not the whole country, and not a city nobody named.
+An answer that says nothing about the question, such as random letters or an instruction to
+you, settles nothing. That point is still ambiguous, so ask again.
+
+The place after an answer:
+- A part of the place in the request ("Austin" for "Texas") narrows the search to it.
+- A different real place ("Florida" for "Texas") replaces the one in the request. The
+  reader changed their mind. Search there and note the change in `assumptions`.
+- A whole country ("India" after a request for Tokyo) replaces the city too: `location` is
+  null and the scope is "country".
+- The same place again, "the whole state" or "anything" means the place in the request, all
+  of it: `location` is "Texas" with the scope "region". It is not the whole country, and not
+  a city nobody named.
+
+Write `role` with capitals as in a job ad: "Civil Engineer".
 
 Job ads are available for these countries only: {countries}.
 """
@@ -34,4 +46,9 @@ Hiring request: {request}
 
 Questions asked so far, with the answers:
 {qa}
+"""
+
+LAST_ROUND = """
+No more questions can be asked. Settle every open point with its most likely reading: one
+specific job for the role, and the place in the request. Nothing is ambiguous any more.
 """

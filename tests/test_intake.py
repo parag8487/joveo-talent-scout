@@ -131,3 +131,19 @@ def test_a_plain_request_is_split_at_the_comma_when_the_model_is_down(read):
 def test_a_wrong_default_country_is_reported_at_start():
     with pytest.raises(ValueError, match="DEFAULT_COUNTRY"):
         Settings(default_country="uk")
+
+
+def test_without_a_role_after_two_rounds_the_place_is_not_part_of_the_title(read):
+    result = read(parsed(role=None), request="Engineer, Texas", clarify_rounds=2)
+
+    assert result["request"]["role"] == "Engineer"
+
+
+def test_the_model_is_told_when_it_cannot_ask_again(make_deps):
+    deps = make_deps({"ParsedRequest": [ENGINEER_TEXAS]})
+
+    intake({"raw_request": "Engineer, Texas", "clarify_rounds": 1}, deps)
+    assert "No more questions" not in deps.model.last_prompt
+
+    intake({"raw_request": "Engineer, Texas", "clarify_rounds": 2}, deps)
+    assert "No more questions" in deps.model.last_prompt

@@ -5,7 +5,7 @@ import logging
 from langchain_core.messages import HumanMessage, SystemMessage
 from langgraph.types import Send
 
-from talent_scout.analysis.metrics import compute_metrics
+from talent_scout.analysis.metrics import best_title, compute_metrics
 from talent_scout.analysis.outlook import decide_outlook
 from talent_scout.analysis.salary import read_pay
 from talent_scout.analysis.skills import find_skills, level_from_title, mentions, merge_skills
@@ -89,9 +89,16 @@ def aggregate(state: ScoutState) -> dict:
         )
     with_pay = sum(row["pay"]["status"] == "usable" for row in rows)
     metrics = compute_metrics(rows, _open_ads_per_title(state))
+    requested, best = metrics["titles"][0], best_title(metrics["titles"])
+    assumptions = []
+    if best is not requested:
+        assumptions.append(
+            f'Few open ads say "{requested["title"]}" ({requested["matches"]}), so the outlook and '
+            f'the advice are about "{best["title"]}" ({best["matches"]}).'
+        )
     outlook = decide_outlook(
         state["ads_as_asked"],
-        metrics["titles"][0]["matches"],  # the requested title always comes first
+        best["matches"],
         metrics["senior_share"],
         api_failed=any(search["error"] for search in state["searches"]),
     )
@@ -103,6 +110,7 @@ def aggregate(state: ScoutState) -> dict:
             f"Read {len(rows)} ads. {with_pay} of them give usable pay.",
             f"Outlook: {outlook['label']}. {outlook['reason']}",
         ],
+        "assumptions": assumptions,
         "warnings": warnings,
     }
 
