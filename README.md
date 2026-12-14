@@ -11,14 +11,40 @@ The model reads and writes. Code counts. Every figure is computed in Python from
 job ads, and a sentence by the model that contains any other number is thrown away.
 
 ```mermaid
-flowchart LR
-  S([request]) --> intake
-  intake -- vague --> clarify[clarify: pause] --> intake
-  intake -- clear --> currency --> plan
-  plan -. if asked for .-> review[review: pause] --> fetch
-  plan --> fetch
-  fetch -- under 30 ads, max 2 times --> broaden --> fetch
-  fetch -- batches of 50, in parallel --> analyse --> aggregate --> write --> B([brief])
+flowchart TB
+  subgraph one ["<b>1. Understand the request</b>"]
+    direction LR
+    S([Request]) --> intake["<b>Intake</b><br/>Read role and place"] --> clear{Clear?}
+    clear -- "No" --> clarify["<b>Clarify</b><br/>Ask the user"] -- "Answers" --> intake
+    clear -- "Yes" --> currency["<b>Currency</b><br/>Set for pay"] --> plan["<b>Plan</b><br/>Choose job titles"]
+  end
+  subgraph two ["<b>2. Find job ads</b>"]
+    direction LR
+    review["<b>Review</b> (optional)<br/>User edits the plan"] --> fetch["<b>Fetch</b><br/>Search Adzuna"] --> enough{"30+ ads?"}
+    enough -- "No, up to 2 times" --> broaden["<b>Broaden</b><br/>Search more widely"] --> fetch
+  end
+  subgraph three ["<b>3. Analyse and write</b>"]
+    direction LR
+    analyse["<b>Analyse</b><br/>Batches of 50<br/>in parallel"] --> aggregate["<b>Aggregate</b><br/>Count in Python"] --> write["<b>Write</b><br/>Explain the figures,<br/>then check them"] --> B([Brief])
+  end
+  subgraph key ["Key"]
+    direction LR
+    k1["Uses the model"] ~~~ k2["Plain code"] ~~~ k3["Pauses for the user"]
+  end
+  one --> two -- "Yes, or no tries left" --> three ~~~ key
+
+  classDef model fill:#dbeafe,stroke:#2563eb,color:#0f172a
+  classDef code fill:#f1f5f9,stroke:#64748b,color:#0f172a
+  classDef pause fill:#fef3c7,stroke:#d97706,color:#0f172a
+  classDef choice fill:#ede9fe,stroke:#7c3aed,color:#0f172a
+  classDef ends fill:#dcfce7,stroke:#16a34a,color:#0f172a
+  classDef group fill:transparent,stroke:#94a3b8
+  class intake,plan,fetch,analyse,write,k1 model
+  class currency,broaden,aggregate,k2 code
+  class clarify,review,k3 pause
+  class clear,enough choice
+  class S,B ends
+  class one,two,three,key group
 ```
 
 ## Setup
